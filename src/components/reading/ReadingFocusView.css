@@ -1,0 +1,203 @@
+.reading-focus {
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #f2efe6;
+  background: #082b22;
+  background-image: radial-gradient(ellipse at 50% 24%, #204b3b 0%, #082b22 66%);
+  scrollbar-color: #789080 #082b22;
+}
+
+.reading-focus-layout {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+}
+
+.reading-focus-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #97aa923b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.reading-focus-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e5d7a5;
+  font-size: 13px;
+}
+
+.reading-focus-status > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd200;
+}
+
+.reading-focus-status[data-paused='true'] > span {
+  background: #aab8ac;
+}
+
+.reading-focus-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 4svh, 36px);
+  padding: 26px 0;
+}
+
+.reading-focus-cover {
+  position: relative;
+  box-sizing: border-box;
+  width: clamp(124px, 44vw, 180px);
+  aspect-ratio: 3 / 4;
+  padding: 15px 14px 15px 23px;
+  border-radius: 5px 13px 13px 5px;
+  color: #163d30;
+  background-color: #e6d6ac;
+  background-image: linear-gradient(90deg, #5b421d55, transparent 10%, #ffffff2b 12%, transparent 16%), url('../../assets/depot-calico-cloth-texture.jpg');
+  background-size: 100% 100%, 260px 260px;
+  box-shadow: 5px 3px 0 -1px #ae9c73, 9px 4px 0 -2px #e5dcc5, 0 16px 32px #031a1466;
+}
+
+.reading-focus-cover-frame {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 8px;
+  border: 1px solid #5062458c;
+  text-align: center;
+}
+
+.reading-focus-cover h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-family: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  font-size: clamp(17px, 4.8vw, 23px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.reading-focus-cover-rule {
+  width: 30px;
+  border-top: 3px double #506245;
+}
+
+.reading-focus-progress {
+  width: min(100%, 298px);
+  color: #c4d1c5;
+  font-size: 13px;
+}
+
+.reading-focus-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.reading-focus-progress progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  margin: 9px 0 5px;
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  background: #96b29c35;
+  color: #dfc56e;
+}
+
+.reading-focus-progress progress::-webkit-progress-bar { background: #96b29c35; }
+.reading-focus-progress progress::-webkit-progress-value { background: #dfc56e; border-radius: 4px; }
+.reading-focus-progress progress::-moz-progress-bar { background: #dfc56e; border-radius: 4px; }
+.reading-focus-progress > p { text-align: right; }
+
+.reading-focus-clock {
+  width: 100%;
+  text-align: center;
+}
+
+.reading-focus-clock > p {
+  color: #c4d1c5;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.reading-focus-clock time {
+  display: block;
+  font-weight: 600;
+  font-size: clamp(3.5rem, 17vw, 6rem);
+  line-height: 1;
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+  color: #f2efe6;
+}
+
+.reading-focus-clock[data-paused='true'] time { color: #aab8ac; }
+
+.reading-focus-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #97aa923b;
+}
+
+.reading-focus-actions button {
+  display: flex;
+  min-height: 60px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.reading-focus-actions svg { flex-shrink: 0; }
+.reading-focus-pause { border: 1px solid #789080; background: #214638; color: #f2efe6; }
+.reading-focus-pause:active { background: #355c49; }
+.reading-focus-finish { background: #ffd200; color: #082b22; }
+.reading-focus-finish:active { background: #e8bf00; }
+
+@media (max-height: 670px) {
+  .reading-focus-main { gap: 18px; padding: 18px 0; }
+  .reading-focus-cover { width: clamp(104px, 35vw, 145px); }
+  .reading-focus-cover h2 { font-size: 17px; -webkit-line-clamp: 4; }
+  .reading-focus-cover-frame { padding: 8px 5px; }
+  .reading-focus-clock time { font-size: clamp(3rem, 15vw, 4.8rem); }
+}
+
+@media (max-height: 470px) and (min-width: 600px) {
+  .reading-focus-layout { max-width: 720px; }
+  .reading-focus-main { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px 24px; }
+  .reading-focus-cover { grid-row: span 2; justify-self: center; }
+  .reading-focus-progress { justify-self: center; }
+}
+
+@media (max-width: 350px) {
+  .reading-focus-layout { padding-inline: 16px; }
+  .reading-focus-actions { gap: 8px; }
+  .reading-focus-actions button { font-size: 14px; }
+}

@@ -4,7 +4,8 @@ import { useBodyScrollLock } from '../../hooks/useBodyScrollLock'
 import { useRecords } from '../../context/RecordsContext'
 import { useTimer } from '../../context/TimerContext'
 import { buildReadingBookInsights, collectReadingSessions } from '../../lib/readingInsights'
-import { formatElapsed, getDisplayMs } from '../../lib/timerStorage'
+import { getDisplayMs } from '../../lib/timerStorage'
+import './ReadingFocusView.css'
 
 /** 书架阅读的专注模式：计时期间不显示底部导航，避免误触和布局抖动。 */
 export function ReadingFocusView() {
@@ -19,63 +20,79 @@ export function ReadingFocusView() {
   const book = timer
     ? readingBooks.find((item) => item.title.toLocaleLowerCase() === timer.taskName.toLocaleLowerCase())
     : undefined
-  const insights = useMemo(() => timer
-    ? buildReadingBookInsights(collectReadingSessions(records), timer.taskName, book?.totalPages)
-    : null, [book?.totalPages, records, timer])
+  const bookTitle = timer?.taskName
+  const insights = useMemo(() => bookTitle
+    ? buildReadingBookInsights(collectReadingSessions(records), bookTitle, book?.totalPages)
+    : null, [book?.totalPages, records, bookTitle])
 
   if (!timer || pendingReadingCompletion) return null
   const paused = timer.status === 'paused'
   const currentPage = insights?.currentPage ?? 0
+  const progress = insights?.progressPercent ?? 0
+  const elapsedSeconds = Math.max(0, Math.floor(getDisplayMs(timer, now) / 1000))
+  const clock = [Math.floor(elapsedSeconds / 3600), Math.floor(elapsedSeconds / 60) % 60, elapsedSeconds % 60]
+    .map((value) => String(value).padStart(2, '0')).join(':')
 
   return createPortal(
     <section
-      className="fixed inset-0 z-[130] flex min-h-svh flex-col overflow-hidden bg-[#111319] text-[#f3f4f7]"
+      className="reading-focus fixed inset-0 z-[130]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reading-focus-title"
       data-scroll-lock-allow
     >
-      <div className="absolute inset-x-0 top-0 h-52 bg-[radial-gradient(circle_at_50%_0%,rgba(47,132,255,0.22),transparent_72%)]" aria-hidden />
-      <header className="relative flex shrink-0 items-center justify-between px-5 pb-3" style={{ paddingTop: 'max(1.25rem, env(safe-area-inset-top))' }}>
-        <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-bold text-white/55">书籍阅读</span>
-        <span className={`flex items-center gap-2 text-xs font-bold ${paused ? 'text-white/50' : 'text-[#63a4ff]'}`}>
-          <span className={`h-2 w-2 rounded-full ${paused ? 'bg-white/35' : 'bg-[#4b95ff]'}`} />
-          {paused ? '已暂停' : '专注中'}
-        </span>
-      </header>
+      <div className="reading-focus-layout">
+        <header className="reading-focus-header">
+          <span>阅读计时</span>
+          <span className="reading-focus-status" data-paused={paused} role="status">
+            <span aria-hidden />{paused ? '已暂停' : '专注中'}
+          </span>
+        </header>
 
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-6 pb-8 text-center">
-        <p className="mb-5 text-sm font-bold text-white/46">
-          {currentPage > 0 ? `上次读到第 ${currentPage} 页` : '这是第一次阅读'}
-          {book ? ` · 共 ${book.totalPages} 页` : ''}
-        </p>
-        <div className="relative grid aspect-[4/5] w-[min(48vw,13rem)] place-items-center overflow-hidden rounded-[10px_22px_22px_10px] border border-[#f3b83a]/35 bg-[linear-gradient(135deg,#bd7c14,#f3a923_52%,#ce8614)] shadow-[inset_12px_0_18px_rgba(65,35,3,0.35),0_24px_60px_rgba(0,0,0,0.35)]" aria-hidden>
-          <span className="absolute inset-y-0 left-3 w-px bg-white/25" />
-          <span className="max-w-[80%] text-2xl font-black leading-tight text-white drop-shadow-sm">《{timer.taskName}》</span>
-        </div>
-        <h2 id="reading-focus-title" className="mt-6 max-w-full truncate text-xl font-extrabold text-white">{timer.taskName}</h2>
-        <p className="mt-3 font-mono text-[clamp(4rem,18vw,7.5rem)] font-light leading-none tracking-[-0.07em] tabular-nums text-[#e9ebf2]">
-          {formatElapsed(getDisplayMs(timer, now))}
-        </p>
-      </div>
+        <main className="reading-focus-main">
+          <div className="reading-focus-cover">
+            <div className="reading-focus-cover-frame">
+              <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14" /></svg>
+              <h2 id="reading-focus-title" title={timer.taskName}>{timer.taskName}</h2>
+              <span className="reading-focus-cover-rule" aria-hidden />
+            </div>
+          </div>
 
-      <div className="relative grid shrink-0 grid-cols-2 gap-8 px-[12vw] pb-6" style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}>
-        <button
-          type="button"
-          onClick={() => paused ? resume(timer.id) : pause(timer.id)}
-          className="mx-auto flex h-24 w-24 flex-col items-center justify-center gap-2 rounded-full bg-[#4a72c5] text-white shadow-[0_12px_28px_rgba(35,77,160,0.3)] active:scale-[0.97]"
-        >
-          {paused ? <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="m8 5 11 7-11 7V5Z" /></svg> : <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>}
-          <span className="text-xs font-extrabold">{paused ? '继续' : '暂停'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => stop(timer.id)}
-          className="mx-auto flex h-24 w-24 flex-col items-center justify-center gap-2 rounded-full bg-[#f14272] text-white shadow-[0_12px_32px_rgba(241,66,114,0.28)] active:scale-[0.97]"
-        >
-          <span className="h-7 w-7 rounded-[6px] bg-[#12141a]" aria-hidden />
-          <span className="text-xs font-extrabold">结束阅读</span>
-        </button>
+          <div className="reading-focus-progress">
+            <div className="reading-focus-progress-label">
+              <span>{currentPage > 0 ? `已读至第 ${currentPage} 页` : '尚未记录页码'}</span>
+              {book && <span>{Math.round(progress)}%</span>}
+            </div>
+            {book && <>
+              <progress value={currentPage} max={book.totalPages} aria-label="书籍阅读进度" />
+              <p>共 {book.totalPages} 页</p>
+            </>}
+          </div>
+
+          <div className="reading-focus-clock" data-paused={paused}>
+            <p>本次阅读</p>
+            <time className="depot-display" aria-label={`已阅读 ${clock}`}>{clock}</time>
+          </div>
+        </main>
+
+        <footer className="reading-focus-actions">
+          <button
+            type="button"
+            onClick={() => paused ? resume(timer.id) : pause(timer.id)}
+            className="reading-focus-pause"
+          >
+            {paused ? <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="m8 5 11 7-11 7V5Z" /></svg> : <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>}
+            <span>{paused ? '继续阅读' : '暂停阅读'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => stop(timer.id)}
+            className="reading-focus-finish"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="5" y="5" width="14" height="14" rx="2" /></svg>
+            <span>结束阅读</span>
+          </button>
+        </footer>
       </div>
     </section>,
     document.body,
