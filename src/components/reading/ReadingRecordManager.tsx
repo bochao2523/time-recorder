@@ -9,36 +9,32 @@ const RECORDS_PER_PAGE = 12
 type ManagerAction =
   | { kind: 'edit'; session: ReadingSessionData }
   | { kind: 'delete-session'; session: ReadingSessionData }
-  | { kind: 'delete-book' }
   | null
 
 interface ReadingRecordManagerProps {
-  bookTitle: string
   totalPages: number
   sessions: ReadingSessionData[]
   bookActionLocked: boolean
   defaultExpanded?: boolean
   onUpdateSession: (session: ReadingSessionData, startPage: number, endPage: number) => void
   onDeleteSession: (session: ReadingSessionData) => void
-  onDeleteBook: (deleteHistory: boolean) => void
+  onRequestDeleteBook: () => void
 }
 
 export function ReadingRecordManager({
-  bookTitle,
   totalPages,
   sessions,
   bookActionLocked,
   defaultExpanded = false,
   onUpdateSession,
   onDeleteSession,
-  onDeleteBook,
+  onRequestDeleteBook,
 }: ReadingRecordManagerProps) {
   const [expanded, setExpanded] = useState(defaultExpanded)
   const [page, setPage] = useState(0)
   const [action, setAction] = useState<ManagerAction>(null)
   const [startInput, setStartInput] = useState('')
   const [endInput, setEndInput] = useState('')
-  const [deleteHistory, setDeleteHistory] = useState(false)
   const firstButtonRef = useRef<HTMLButtonElement>(null)
   useBodyScrollLock(Boolean(action), { inertRoot: true, hideRootFromScreenReaders: true })
 
@@ -92,7 +88,7 @@ export function ReadingRecordManager({
           <span aria-live="polite" className="whitespace-nowrap px-1 text-center text-xs font-bold tabular-nums text-stone-light">第 {currentPage + 1} / {pageCount} 页</span>
           <button type="button" disabled={currentPage === pageCount - 1} onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))} className="min-h-11 rounded-[8px] px-3 text-sm font-extrabold text-terracotta active:bg-cream-dark disabled:text-stone-light disabled:opacity-45">下一页</button>
         </nav>}
-        <div className="mt-4 border-t border-dashed border-[#9d393f]/25 pt-3"><p className="mb-2 text-xs leading-5 text-stone-light">删除书籍前会再次确认，可选择是否同时清除历史。</p><button type="button" onClick={() => setAction({ kind: 'delete-book' })} disabled={bookActionLocked} className="min-h-12 w-full rounded-[10px] border border-[#9d393f]/35 text-sm font-extrabold text-[#9d393f] active:bg-[#fff1ed] disabled:opacity-40">{bookActionLocked ? '完成当前阅读后才能删除' : '删除这本书'}</button></div>
+        <div className="mt-4 border-t border-dashed border-[#9d393f]/25 pt-3"><button type="button" onClick={onRequestDeleteBook} disabled={bookActionLocked} className="min-h-12 w-full rounded-[10px] border border-[#9d393f]/35 text-sm font-extrabold text-[#9d393f] active:bg-[#fff1ed] disabled:opacity-40">{bookActionLocked ? '完成当前阅读后才能删除' : '删除这本书'}</button></div>
       </div>}
     </section>
 
@@ -104,10 +100,8 @@ export function ReadingRecordManager({
           <div className="mt-4 grid grid-cols-[1fr_1.5rem_1fr] items-end gap-2"><label className="text-xs font-bold text-terracotta">开始页<input value={startInput} onChange={(event) => setStartInput(event.target.value.replace(/\D/g, '').slice(0, 5))} inputMode="numeric" className="depot-display mt-1 min-h-12 w-full rounded-[10px] border border-terracotta/30 bg-calico px-3 text-center text-xl font-extrabold text-terracotta outline-none focus:ring-2 focus:ring-chrome-yellow" /></label><span className="pb-3 text-center text-stone-light">到</span><label className="text-xs font-bold text-terracotta">结束页<input value={endInput} onChange={(event) => setEndInput(event.target.value.replace(/\D/g, '').slice(0, 5))} inputMode="numeric" className="depot-display mt-1 min-h-12 w-full rounded-[10px] border border-terracotta/30 bg-calico px-3 text-center text-xl font-extrabold text-terracotta outline-none focus:ring-2 focus:ring-chrome-yellow" /></label></div>
           {!validPages && (startInput || endInput) && <p className="mt-2 text-xs font-bold text-[#9d393f]">页码需在 1–{totalPages} 之间，且结束页不得小于开始页。</p>}
           <div className="mt-5 grid grid-cols-2 gap-2"><button ref={firstButtonRef} type="button" onClick={() => setAction(null)} className="min-h-12 rounded-[10px] border border-terracotta/25 font-bold text-terracotta">取消</button><button type="submit" disabled={!validPages} className="min-h-12 rounded-[10px] bg-chrome-yellow font-extrabold text-terracotta disabled:opacity-40">保存页码</button></div>
-        </form> : action.kind === 'delete-session' ? <div>
+        </form> : <div>
           <h2 id="reading-manager-dialog-title" className="text-xl font-extrabold text-terracotta">删除这次阅读？</h2><p className="mt-2 text-sm leading-6 text-stone-light">{formatDisplayDate(action.session.date)} 的 {action.session.startPage}–{action.session.endPage} 页与 {formatMinutes(action.session.minutes)} 将一起从统计中扣除。</p><div className="mt-5 grid grid-cols-2 gap-2"><button ref={firstButtonRef} type="button" onClick={() => setAction(null)} className="min-h-12 rounded-[10px] border border-terracotta/25 font-bold text-terracotta">取消</button><button type="button" onClick={() => { onDeleteSession(action.session); setAction(null) }} className="min-h-12 rounded-[10px] bg-[#9d393f] font-extrabold text-white">确认删除</button></div>
-        </div> : <div>
-          <h2 id="reading-manager-dialog-title" className="text-xl font-extrabold text-terracotta">从书架删除《{bookTitle}》？</h2><p className="mt-2 text-sm leading-6 text-stone-light">默认只删除书籍资料，已有阅读历史仍保留在备份与统计数据中。</p><label className="mt-4 flex min-h-14 items-center gap-3 rounded-[10px] border border-[#9d393f]/25 bg-[#fff5ef] px-3 text-sm font-bold text-[#7f352f]"><input type="checkbox" checked={deleteHistory} onChange={(event) => setDeleteHistory(event.target.checked)} className="h-5 w-5 accent-[#9d393f]" />同时删除这本书的 {sessions.length} 条阅读记录</label><div className="mt-5 grid grid-cols-2 gap-2"><button ref={firstButtonRef} type="button" onClick={() => { setDeleteHistory(false); setAction(null) }} className="min-h-12 rounded-[10px] border border-terracotta/25 font-bold text-terracotta">取消</button><button type="button" onClick={() => { onDeleteBook(deleteHistory); setDeleteHistory(false); setAction(null) }} className="min-h-12 rounded-[10px] bg-[#9d393f] font-extrabold text-white">删除书籍</button></div>
         </div>}
       </section>
     </div>, document.body)}

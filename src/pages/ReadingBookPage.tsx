@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ReadingInsights } from '../components/reading/ReadingInsights'
@@ -24,6 +24,49 @@ function EditIcon() {
 
 function CloseIcon() {
   return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="m6 6 12 12M18 6 6 18" /></svg>
+}
+
+function BookDeleteSheet({ bookTitle, recordCount, locked, onClose, onDelete }: {
+  bookTitle: string
+  recordCount: number
+  locked: boolean
+  onClose: () => void
+  onDelete: (deleteHistory: boolean) => void
+}) {
+  const [deleteHistory, setDeleteHistory] = useState(false)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  useBodyScrollLock(true, { inertRoot: true, hideRootFromScreenReaders: true })
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => cancelRef.current?.focus({ preventScroll: true }))
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [onClose])
+
+  return createPortal(
+    <div className="reading-sheet-backdrop fixed inset-0 z-[150] flex items-end justify-center bg-depot-deep/75 sm:items-center" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="book-delete-title" data-scroll-lock-allow className="reading-sheet calico-surface max-h-[88svh] w-full max-w-md overflow-y-auto rounded-t-[20px] border border-terracotta/25 p-5 shadow-[0_-16px_42px_rgba(8,43,34,0.28)] sm:rounded-[18px]" style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
+        <h2 id="book-delete-title" className="break-words text-xl font-extrabold text-terracotta">删除这本书？</h2>
+        <p className="mt-2 break-words text-base font-bold text-terracotta">《{bookTitle}》</p>
+        <p className="mt-2 text-sm leading-6 text-stone-light">默认从书架移除书籍，保留已有阅读历史与时间统计。</p>
+        {recordCount > 0 && <label className="mt-4 flex min-h-14 items-center gap-3 rounded-[10px] border border-[#9d393f]/25 bg-[#fff5ef] px-3 py-2 text-sm font-bold text-[#7f352f]">
+          <input type="checkbox" checked={deleteHistory} onChange={(event) => setDeleteHistory(event.target.checked)} className="h-5 w-5 shrink-0 accent-[#9d393f]" />
+          <span>同时删除 {recordCount} 条阅读记录，并扣除这些记录新增的时间</span>
+        </label>}
+        {locked && <p className="mt-3 text-sm font-bold text-[#9d393f]">请先结束这本书的计时并保存记录。</p>}
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <button ref={cancelRef} type="button" onClick={onClose} className="min-h-12 rounded-[10px] border border-terracotta/25 font-bold text-terracotta">取消</button>
+          <button type="button" disabled={locked} onClick={() => onDelete(deleteHistory)} className="min-h-12 rounded-[10px] bg-[#9d393f] font-extrabold text-white disabled:opacity-40">{deleteHistory ? '删除书籍及记录' : '从书架删除'}</button>
+        </div>
+      </section>
+    </div>, document.body,
+  )
 }
 
 function BookEditSheet({
@@ -105,6 +148,8 @@ export function ReadingBookPage() {
   const { sessions, pendingReadingCompletion, start, pushNotice } = useTimer()
   const [activeTab, setActiveTab] = useState<'insights' | 'records'>('insights')
   const [editOpen, setEditOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const closeDeleteSheet = useCallback(() => setDeleteOpen(false), [])
 
   const book = readingBooks.find((entry) => entry.title.toLocaleLowerCase() === requestedTitle.toLocaleLowerCase())
   const allReadingSessions = useMemo(() => collectReadingSessions(records), [records])
@@ -116,6 +161,7 @@ export function ReadingBookPage() {
   const thisBookIsTiming = Boolean(book && activeReadingTimer?.taskName.toLocaleLowerCase() === book.title.toLocaleLowerCase())
   const thisBookNeedsCompletion = Boolean(book && pendingReadingCompletion?.bookTitle.toLocaleLowerCase() === book.title.toLocaleLowerCase())
   const finished = Boolean(book && insights && insights.currentPage >= book.totalPages)
+  const bookActionLocked = thisBookIsTiming || thisBookNeedsCompletion
 
   if (!book || !insights) {
     return <div className="no-layout-animation space-y-4">
@@ -147,7 +193,8 @@ export function ReadingBookPage() {
       <button type="button" onClick={() => navigate('/reading')} className="flex min-h-11 shrink-0 items-center gap-1 rounded-[10px] px-2 text-sm font-extrabold text-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"><BackIcon />书架</button>
       <span className="h-5 w-px bg-terracotta/20" aria-hidden />
       <p className="min-w-0 truncate text-sm font-bold text-stone-light">书籍详情</p>
-      <button type="button" onClick={() => setEditOpen(true)} className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-sm font-extrabold text-terracotta active:bg-terracotta/8"><EditIcon />修改</button>
+      <button type="button" onClick={() => setEditOpen(true)} className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-2 text-sm font-extrabold text-terracotta active:bg-terracotta/8"><EditIcon />修改</button>
+      <button type="button" onClick={() => setDeleteOpen(true)} disabled={bookActionLocked} className="min-h-11 shrink-0 rounded-[10px] px-2 text-sm font-extrabold text-[#9d393f] active:bg-[#fff1ed] disabled:opacity-40">删除书籍</button>
     </header>
 
     <section className="depot-cloth stitched-panel overflow-hidden rounded-[14px] p-4 text-chrome-yellow" aria-labelledby="reading-book-title">
@@ -185,10 +232,9 @@ export function ReadingBookPage() {
         <button type="button" onClick={() => setEditOpen(true)} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] bg-chrome-yellow px-3 text-sm font-extrabold text-terracotta active:bg-[#e8bf00]"><EditIcon />修改</button>
       </section>
       <ReadingRecordManager
-        bookTitle={book.title}
         totalPages={book.totalPages}
         sessions={insights.sessions}
-        bookActionLocked={thisBookIsTiming || thisBookNeedsCompletion}
+        bookActionLocked={bookActionLocked}
         defaultExpanded
         onUpdateSession={(session, startPage, endPage) => {
           const updated = updateReadingLogPages(session.date, session.id, startPage, endPage)
@@ -198,13 +244,23 @@ export function ReadingBookPage() {
           const deleted = deleteReadingLog(session.date, session.id)
           pushNotice({ message: deleted ? '这次阅读记录已删除' : '没有找到这条阅读记录', type: deleted ? 'success' : 'error' })
         }}
-        onDeleteBook={(deleteHistory) => {
-          deleteReadingBook(book.title, deleteHistory)
-          pushNotice({ message: deleteHistory ? `《${book.title}》及阅读记录已删除` : `《${book.title}》已从书架删除`, type: 'success' })
-          navigate('/reading', { replace: true })
-        }}
+        onRequestDeleteBook={() => setDeleteOpen(true)}
       />
     </div>}
+    {deleteOpen && <BookDeleteSheet
+      key={book.title}
+      bookTitle={book.title}
+      recordCount={insights.sessions.length}
+      locked={bookActionLocked}
+      onClose={closeDeleteSheet}
+      onDelete={(deleteHistory) => {
+        if (bookActionLocked) return
+        deleteReadingBook(book.title, deleteHistory)
+        setDeleteOpen(false)
+        pushNotice({ message: deleteHistory ? `《${book.title}》及阅读记录已删除` : `《${book.title}》已从书架删除`, type: 'success' })
+        navigate('/reading', { replace: true })
+      }}
+    />}
     <BookEditSheet
       open={editOpen}
       bookTitle={book.title}
