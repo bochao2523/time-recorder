@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock'
 import { useRecords } from '../../context/RecordsContext'
 import { useTimer } from '../../context/TimerContext'
@@ -13,6 +14,7 @@ function integer(raw: string): number | null {
 
 /** 专属书籍计时的第二步：结束后才强制录入页码。 */
 export function ReadingCompletionModal() {
+  const navigate = useNavigate()
   const { records, readingBooks } = useRecords()
   const { pendingReadingCompletion, completeReading, discardReadingCompletion } = useTimer()
   const [endInput, setEndInput] = useState('')
@@ -63,7 +65,9 @@ export function ReadingCompletionModal() {
 
       <form className="mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pb-8" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }} onSubmit={(event) => {
         event.preventDefault()
-        if (canSave && endPage) completeReading(suggestedStart, endPage)
+        if (canSave && endPage && completeReading(suggestedStart, endPage) && book && endPage >= book.totalPages) {
+          navigate(`/reading/book?title=${encodeURIComponent(book.title)}`)
+        }
       }}>
         <p className="mt-3 text-sm leading-6 text-white/55">只有从书架开始的阅读需要页码，用于计算这本书的真实进度。</p>
 

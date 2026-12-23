@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ReadingInsights } from '../components/reading/ReadingInsights'
 import { ReadingRecordManager } from '../components/reading/ReadingRecordManager'
+import { BookCompletionSummary } from '../components/reading/BookCompletionSummary'
 import { useRecords } from '../context/RecordsContext'
 import { useTimer } from '../context/TimerContext'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
@@ -163,6 +164,10 @@ export function ReadingBookPage() {
   const finished = Boolean(book && insights && insights.currentPage >= book.totalPages)
   const bookActionLocked = thisBookIsTiming || thisBookNeedsCompletion
 
+  useEffect(() => {
+    setActiveTab('insights')
+  }, [requestedTitle, finished])
+
   if (!book || !insights) {
     return <div className="no-layout-animation space-y-4">
       <button type="button" onClick={() => navigate('/reading')} className="flex min-h-11 items-center gap-1 rounded-[10px] px-2 text-sm font-extrabold text-terracotta"><BackIcon />返回书架</button>
@@ -216,6 +221,7 @@ export function ReadingBookPage() {
     </div>
 
     {activeTab === 'insights' ? <div key="insights" id="reading-book-insights" role="tabpanel" aria-labelledby="reading-book-insights-tab" className="reading-panel-enter">
+      {finished && <div className="mb-3"><BookCompletionSummary insights={insights} totalPages={book.totalPages} onViewRecords={() => setActiveTab('records')} /></div>}
       <ReadingInsights
         bookTitles={[book.title]}
         selectedTitle={book.title}

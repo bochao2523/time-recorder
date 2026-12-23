@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import { useRecords } from '../../context/RecordsContext'
 import { useTimer, type PendingReadingLink } from '../../context/TimerContext'
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock'
@@ -19,6 +20,7 @@ function digits(value: string, length = 5): string {
 }
 
 export function ManualReadingEntryModal({ open, onClose, recordedEntry }: ManualReadingEntryModalProps) {
+  const navigate = useNavigate()
   const { records, readingBooks, addManualReadingSession, linkRecordedReadingSession } = useRecords()
   const { pushNotice } = useTimer()
   const [bookChoice, setBookChoice] = useState(NEW_BOOK_VALUE)
@@ -131,6 +133,7 @@ export function ManualReadingEntryModal({ open, onClose, recordedEntry }: Manual
     }
     pushNotice({ message: result.message, type: 'success' })
     onClose()
+    if (endPage >= totalPages) navigate(`/reading/book?title=${encodeURIComponent(bookTitle)}`)
   }
 
   const inputClass = 'mt-1 min-h-12 w-full rounded-[10px] border border-terracotta/30 bg-calico px-3 text-base font-bold text-depot-ink outline-none focus:ring-2 focus:ring-chrome-yellow'
