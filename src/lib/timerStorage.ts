@@ -1,4 +1,4 @@
-import type { Category } from '../types'
+import type { Category, TimelineEntry } from '../types'
 import dayjs from 'dayjs'
 import { DATE_FORMAT, formatDate } from './dateUtils'
 
@@ -36,6 +36,7 @@ export interface ActiveTimerSession {
   baseElapsedMs: number
   /** 已结束运行片段按本地自然日累计的毫秒数。 */
   elapsedMsByDate?: Record<string, number>
+  completedSegments?: TimerSegment[]
   /** 计时器指定日期与真实启动日期的日历偏移，用于历史日期上启动计时。 */
   dateOffsetDays?: number
   segmentStartedAt: number | null
@@ -49,6 +50,70 @@ export interface PendingReadingCompletion {
   minutes: number
   minuteAllocations?: Record<string, number>
   completedAt: string
+  timelineByDate?: Record<string, TimelineEntry[]>
+}
+
+interface TimerSegment { start: number; end: number }
+
+function normalizeSegments(raw: unknown): TimerSegment[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter((segment): segment is TimerSegment => segment && typeof segment === 'object' && Number.isFinite(segment.start) && Number.isFinite(segment.end) && segment.start >= 0 && segment.end > segment.start && segment.end - segment.start <= MAX_TIMER_MS)
+}
+
+/** Capture actual running intervals, excluding pauses and capping completed countdowns. */
+export function getTimerSegments(session: ActiveTimerSession, now = Date.now()): TimerSegment[] {
+  const segments = [...(session.completedSegments ?? [])]
+  if (session.status === 'running' && session.segmentStartedAt != null) {
+    const duration = Math.max(0, getElapsedMs(session, now) - session.baseElapsedMs)
+    if (duration > 0) segments.push({ start: session.segmentStartedAt, end: session.segmentStartedAt + duration })
+  }
+  return segments
+}
+
+/** Allocate saved integer minutes to actual running segments within each logical day. */
+export function timerTimelineByDate(session: ActiveTimerSession, allocations: Record<string, number>, now = Date.now(), sessionId = session.id): Record<string, TimelineEntry[]> {
+  const slices: Record<string, { startMinute: number; endMinute: number; ms: number }[]> = {}
+  const offset = session.dateOffsetDays ?? (session.segmentStartedAt != null ? dayjs(session.date).diff(dayjs(formatDate(new Date(session.segmentStartedAt))), 'day') : 0)
+  for (const segment of getTimerSegments(session, now)) {
+    let cursor = segment.start
+    while (cursor < segment.end) {
+      const local = dayjs(cursor)
+      const midnight = new Date(local.year(), local.month(), local.date() + 1).getTime()
+      const end = Math.min(segment.end, midnight)
+      const date = local.add(offset, 'day').format(DATE_FORMAT)
+      const clock = (timestamp: number) => { const time = dayjs(timestamp); return time.hour() * 60 + time.minute() + time.second() / 60 + time.millisecond() / 60000 }
+      const startMinute = clock(cursor)
+      const endMinute = end === midnight ? 1440 : clock(end)
+      if (endMinute > startMinute) (slices[date] ??= []).push({ startMinute, endMinute, ms: end - cursor })
+      if (end <= cursor) break
+      cursor = end
+    }
+  }
+  const result: Record<string, TimelineEntry[]> = {}
+  const targets = getSessionTargets(session)
+  const elapsedByDate = getElapsedMsByDate(session, now)
+  for (const [date, segments] of Object.entries(slices)) {
+    const cap = allocations[date] ?? 0
+    if (cap <= 0) continue
+    const exact = segments.reduce((sum, segment) => sum + segment.ms, 0) / 60_000
+    const knownMs = segments.reduce((sum, segment) => sum + segment.ms, 0)
+    const assigned = Math.abs(knownMs - (elapsedByDate[date] ?? 0)) < 1 ? cap : Math.min(cap, Math.round(exact))
+    const distribution = segments.map((segment, index) => ({ index, minutes: Math.floor(segment.ms / 60_000), remainder: segment.ms % 60_000 }))
+    let left = assigned - distribution.reduce((sum, entry) => sum + entry.minutes, 0)
+    for (const entry of [...distribution].sort((a, b) => b.remainder - a.remainder)) {
+      if (left <= 0) break
+      entry.minutes++
+      left--
+    }
+    // An old running timer may only have a partial interval history. Leave its unknown time unassigned.
+    let remaining = assigned
+    result[date] = segments.flatMap((segment, index) => {
+      const minutes = Math.min(remaining, distribution[index].minutes)
+      remaining -= minutes
+      return targets.map((target, targetIndex) => ({ id: `${sessionId}:${date}:${index}:${targetIndex}`, sessionId, category: target.category, taskName: target.taskName, startMinute: segment.startMinute, endMinute: segment.endMinute, minutes }))
+    })
+  }
+  return result
 }
 
 function isCategory(value: unknown): value is Category {
@@ -309,6 +374,7 @@ function parseActiveTimer(raw: unknown, fallbackId: string): ActiveTimerSession 
     durationMs,
     baseElapsedMs: data.baseElapsedMs,
     elapsedMsByDate: normalizeElapsedMsByDate(data.elapsedMsByDate),
+    completedSegments: normalizeSegments(data.completedSegments),
     dateOffsetDays: typeof data.dateOffsetDays === 'number' && Number.isInteger(data.dateOffsetDays)
       ? data.dateOffsetDays
       : undefined,
@@ -401,6 +467,8 @@ export function loadPendingReadingCompletion(): PendingReadingCompletion | null 
       minutes: value.minutes,
       minuteAllocations: normalizeMinuteAllocations(value.minuteAllocations),
       completedAt: value.completedAt,
+      timelineByDate: value.timelineByDate && typeof value.timelineByDate === 'object' && !Array.isArray(value.timelineByDate)
+        ? Object.fromEntries(Object.entries(value.timelineByDate).filter(([, entries]) => Array.isArray(entries))) as Record<string, TimelineEntry[]> : undefined,
     }
   } catch {
     return null

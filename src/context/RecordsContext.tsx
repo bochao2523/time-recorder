@@ -7,10 +7,11 @@ import {
   type ReactNode,
 } from 'react'
 import dayjs from 'dayjs'
-import type { DailyRecord, ImportMode, ReadingBookMeta } from '../types'
+import type { DailyRecord, ImportMode, ReadingBookMeta, TimelineEntry } from '../types'
 import { appendReadingLogToRecord, appendReadingSessionToRecord, removeReadingSessions, updateReadingSessionPages } from '../lib/categoryItems'
 import { today } from '../lib/dateUtils'
 import { createTimerId } from '../lib/timerStorage'
+import { taskKey, unassignedTimelineTasks } from '../lib/timeline'
 import { useCategories } from './useCategories'
 import {
   deleteRecord as deleteRecordStorage,
@@ -41,6 +42,8 @@ interface RecordsContextValue {
   updateReadingLogPages: (date: string, sessionId: string, startPage: number, endPage: number) => boolean
   deleteReadingLog: (date: string, sessionId: string) => boolean
   deleteReadingBook: (title: string, deleteHistory: boolean) => void
+  assignTimeline: (date: string, entry: TimelineEntry) => void
+  removeTimelineAssignment: (date: string, id: string) => void
   addManualReadingSession: (input: {
     bookTitle: string
     totalPages: number
@@ -79,6 +82,29 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
   const deleteRecord = useCallback((date: string) => {
     setRecords((prev) => {
       const next = deleteRecordStorage(prev, date)
+      saveRecords(next)
+      return next
+    })
+  }, [])
+
+  const assignTimeline = useCallback((date: string, entry: TimelineEntry) => {
+    setRecords((previous) => {
+      const record = getRecordByDate(previous, date)
+      if (!record) return previous
+      const available = unassignedTimelineTasks(record).find((task) => taskKey(task.category, task.taskName) === taskKey(entry.category, entry.taskName))?.minutes ?? 0
+      if (entry.minutes < 1 || entry.minutes > available || entry.startMinute < 0 || entry.endMinute > 1440 || entry.endMinute - entry.startMinute !== entry.minutes) return previous
+      if (record.timeline?.some((item) => taskKey(item.category, item.taskName) === taskKey(entry.category, entry.taskName) && item.startMinute < entry.endMinute && item.endMinute > entry.startMinute)) return previous
+      const next = upsertRecordStorage(previous, { ...record, timeline: [...(record.timeline ?? []), entry] })
+      saveRecords(next)
+      return next
+    })
+  }, [])
+
+  const removeTimelineAssignment = useCallback((date: string, id: string) => {
+    setRecords((previous) => {
+      const record = getRecordByDate(previous, date)
+      if (!record?.timeline?.some((entry) => entry.id === id && !entry.sessionId)) return previous
+      const next = upsertRecordStorage(previous, { ...record, timeline: record.timeline.filter((entry) => entry.id !== id) })
       saveRecords(next)
       return next
     })
@@ -356,10 +382,12 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
       updateReadingLogPages,
       deleteReadingLog,
       deleteReadingBook,
+      assignTimeline,
+      removeTimelineAssignment,
       addManualReadingSession,
       linkRecordedReadingSession,
     }),
-    [records, readingBooks, upsertRecord, deleteRecord, getRecord, refresh, exportRecords, importRecords, setReadingBookTotalPages, renameReadingBook, updateReadingLogPages, deleteReadingLog, deleteReadingBook, addManualReadingSession, linkRecordedReadingSession],
+    [records, readingBooks, upsertRecord, deleteRecord, getRecord, refresh, exportRecords, importRecords, setReadingBookTotalPages, renameReadingBook, updateReadingLogPages, deleteReadingLog, deleteReadingBook, addManualReadingSession, linkRecordedReadingSession, assignTimeline, removeTimelineAssignment],
   )
 
   return <RecordsContext.Provider value={value}>{children}</RecordsContext.Provider>

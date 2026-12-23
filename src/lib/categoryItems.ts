@@ -5,9 +5,11 @@ import {
   type CategorySubItems,
   type DailyRecord,
   type ReadingLogEntry,
+  type TimelineEntry,
 } from '../types'
 import type { TimerTarget } from './timerStorage'
 import { normalizeReadingLogs } from './readingLogs'
+import { normalizeTimeline } from './timeline'
 
 export function sumSubItemMinutes(items: CategorySubItem[] | undefined): number {
   if (!items?.length) return 0
@@ -112,6 +114,7 @@ export function buildRecordFromForm(
   date: string,
   subItems: CategorySubItems,
   readingLogs: readonly ReadingLogEntry[] = [],
+  timeline?: readonly TimelineEntry[],
 ): DailyRecord | null {
   const normalizedSubItems = normalizeSubItemsForSave(subItems)
   const normalizedReadingLogs = normalizeReadingLogs(readingLogs)
@@ -122,6 +125,7 @@ export function buildRecordFromForm(
     minutes: normalizedSubItems ? minutesFromSubItems(normalizedSubItems) : {},
     subItems: normalizedSubItems,
     readingLogs: normalizedReadingLogs,
+    timeline: normalizeTimeline(timeline, normalizedSubItems),
   }
 }
 
@@ -184,6 +188,7 @@ export function appendTaskMinutesToRecord(
     date,
     { ...subItems, [category]: items },
     existing?.readingLogs,
+    existing?.timeline,
   )
 }
 
@@ -255,7 +260,7 @@ export function updateReadingSessionPages(
     return { ...entry, startPage, endPage }
   })
   if (!found) return null
-  return buildRecordFromForm(record.date, subItemsFromRecord(record), readingLogs)
+  return buildRecordFromForm(record.date, subItemsFromRecord(record), readingLogs, record.timeline)
 }
 
 /** 删除符合条件的书籍阅读，并只扣除这些记录自己写入的分钟。 */
@@ -283,5 +288,6 @@ export function removeReadingSessions(
     else readingItems[index] = { ...readingItems[index], minutes: nextMinutes }
   }
 
-  return buildRecordFromForm(record.date, { ...subItems, reading: readingItems }, remainingLogs)
+  const removedIds = new Set(removed.filter((entry) => !entry.linkedToExistingMinutes).map((entry) => entry.id))
+  return buildRecordFromForm(record.date, { ...subItems, reading: readingItems }, remainingLogs, record.timeline?.filter((entry) => !entry.sessionId || !removedIds.has(entry.sessionId)))
 }

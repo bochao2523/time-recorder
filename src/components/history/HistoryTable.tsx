@@ -158,7 +158,7 @@ export function HistoryTable({ records, highlightDate, onDelete }: HistoryTableP
                   highlightDate === r.date ? 'bg-terracotta/5' : ''
                 }`}
               >
-                <td className="py-3 pr-3 whitespace-nowrap">{formatDisplayDate(r.date)}</td>
+                <td className="py-3 pr-3 whitespace-nowrap"><button type="button" onClick={() => navigate(`/history/timeline?date=${r.date}`)} className="min-h-11 text-left font-bold text-terracotta">{formatDisplayDate(r.date)}</button></td>
                 {tableCategories.map((category) => (
                   <td key={category.id} className="max-w-[140px] py-3 pr-3 text-sm">
                     <span className="line-clamp-2">{formatCategoryCell(r, category.id)}</span>
@@ -189,9 +189,9 @@ export function HistoryTable({ records, highlightDate, onDelete }: HistoryTableP
             <div className="flex items-start gap-1">
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[15px] font-semibold text-stone-800">
+                  <button type="button" onClick={() => navigate(`/history/timeline?date=${r.date}`)} className="min-h-11 text-left text-[15px] font-semibold text-terracotta">
                     {formatDisplayDate(r.date)}
-                  </p>
+                  </button>
                   <span className="shrink-0 text-base font-semibold text-terracotta">
                     {getTotalMinutes(r)}
                     <span className="ml-0.5 text-xs font-normal text-stone-light">分</span>

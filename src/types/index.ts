@@ -35,6 +35,17 @@ export interface CategorySubItem {
 
 export type CategorySubItems = Partial<Record<Category, CategorySubItem[]>>
 
+export interface TimelineEntry {
+  id: string
+  sessionId?: string
+  category: Category
+  taskName: string
+  /** Local clock minutes within the record's calendar day. */
+  startMinute: number
+  endMinute: number
+  minutes: number
+}
+
 export interface ReadingLogEntry {
   id: string
   /** 本次阅读的书名 */
@@ -66,6 +77,7 @@ export interface DailyRecord {
   subItems?: CategorySubItems
   /** 当天的书籍阅读页码记录 */
   readingLogs?: ReadingLogEntry[]
+  timeline?: TimelineEntry[]
   /** @deprecated 旧版各类别备注，导入时会迁移到 subItems */
   categoryNotes?: Partial<Record<Category, string>>
   /** @deprecated 当天备注已移除，旧数据导入时忽略 */

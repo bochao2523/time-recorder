@@ -112,6 +112,8 @@ export function HistoryPage() {
         <HistoryStatCard label="连续天数" value={String(streak)} unit="天" />
       </div>
 
+      <button type="button" onClick={() => navigate(`/history/timeline?date=${highlightDate ?? today()}`)} className="calico-surface stitched-light flex min-h-14 items-center justify-between rounded-[14px] px-4 text-sm font-extrabold text-terracotta"><span>每日时间轴</span><span>{highlightDate ? `${highlightDate} ›` : '查看 ›'}</span></button>
+
       {/* 按月日历 */}
       <HistoryCard>
         <h2 className="mb-1 text-lg font-bold tracking-tight text-stone-800">日历</h2>

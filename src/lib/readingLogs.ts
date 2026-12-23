@@ -22,6 +22,7 @@ export function normalizeReadingLogs(
       completedAt: typeof entry.completedAt === 'string' && entry.completedAt.trim()
         ? entry.completedAt
         : undefined,
+      linkedToExistingMinutes: entry.linkedToExistingMinutes === true ? true : undefined,
     }))
     .filter((entry) => (
       entry.id.length > 0 &&

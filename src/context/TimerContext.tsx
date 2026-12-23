@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import dayjs from 'dayjs'
-import type { Category } from '../types'
+import type { Category, TimelineEntry } from '../types'
 import { appendReadingLogToRecord, appendTaskMinutesToRecord, appendTimerTargetsToRecord } from '../lib/categoryItems'
 import { formatDate, today } from '../lib/dateUtils'
 import {
@@ -23,6 +23,8 @@ import {
   getElapsedMs,
   getElapsedMsByDate,
   getSessionTargets,
+  getTimerSegments,
+  timerTimelineByDate,
   isCountdownFinished,
   isTimerExpired,
   loadActiveTimers,
@@ -104,6 +106,7 @@ type PendingComplete = {
   date: string
   minutes: number
   minuteAllocations?: Record<string, number>
+  timelineByDate?: Record<string, TimelineEntry[]>
 }
 
 function queueCompletedCountdowns(entries: PendingComplete[]) {
@@ -141,6 +144,7 @@ function loadInitialTimers(): {
           date: timer.date,
           minutes,
           minuteAllocations,
+          timelineByDate: timerTimelineByDate(timer, minuteAllocations),
         })
       }
       continue
@@ -212,7 +216,10 @@ export function TimerProvider({ children }: { children: ReactNode }) {
           ? nextByDate.get(date)
           : getRecordByDate(date)
         const next = appendTimerTargetsToRecord(existing, date, targets, minutes)
-        if (next) nextByDate.set(date, next)
+        if (next) nextByDate.set(date, {
+          ...next,
+          timeline: [...(next.timeline ?? []), ...(entry.timelineByDate?.[date] ?? [])],
+        })
       }
     }
 
@@ -284,15 +291,19 @@ export function TimerProvider({ children }: { children: ReactNode }) {
 
     const completedEntries = completed
       .filter((timer) => ids.has(timer.id))
-      .map((timer) => ({
-        id: timer.id,
-        taskName: timer.taskName,
-        category: timer.category,
-        targets: getSessionTargets(timer),
-        date: timer.date,
-        minutes: elapsedMsToMinutes(getElapsedMs(timer, now)),
-        minuteAllocations: elapsedMsByDateToMinutes(getElapsedMsByDate(timer, now)),
-      }))
+      .map((timer) => {
+        const minuteAllocations = elapsedMsByDateToMinutes(getElapsedMsByDate(timer, now))
+        return {
+          id: timer.id,
+          taskName: timer.taskName,
+          category: timer.category,
+          targets: getSessionTargets(timer),
+          date: timer.date,
+          minutes: elapsedMsToMinutes(getElapsedMs(timer, now)),
+          minuteAllocations,
+          timelineByDate: timerTimelineByDate(timer, minuteAllocations, now),
+        }
+      })
       .filter((entry) => entry.minutes > 0)
     recordCompletions(completedEntries, completedEntries.length === 1
       ? `「${completedEntries[0].taskName}」倒计时完成，已记录 ${completedEntries[0].minutes} 分钟`
@@ -338,6 +349,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       durationMs,
       baseElapsedMs: 0,
       elapsedMsByDate: {},
+      completedSegments: [],
       dateOffsetDays,
       segmentStartedAt: startedAt,
       completionKind: target.category === 'reading' ? options.completionKind : undefined,
@@ -350,11 +362,13 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   const pause = useCallback((sessionId: string) => {
     updateSessions((current) => current.map((timer) => {
       if (timer.id !== sessionId || timer.status !== 'running' || timer.segmentStartedAt == null) return timer
+      const stoppedAt = Date.now()
       return {
         ...timer,
         status: 'paused',
-        baseElapsedMs: getElapsedMs(timer),
-        elapsedMsByDate: getElapsedMsByDate(timer),
+        baseElapsedMs: getElapsedMs(timer, stoppedAt),
+        elapsedMsByDate: getElapsedMsByDate(timer, stoppedAt),
+        completedSegments: getTimerSegments(timer, stoppedAt),
         segmentStartedAt: null,
       }
     }))
@@ -385,7 +399,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const current = sessionsRef.current.find((timer) => timer.id === sessionId)
     if (!current) return { ok: false, reason: 'no_session' }
 
-    const ms = getElapsedMs(current)
+    const stoppedAt = Date.now()
+    const ms = getElapsedMs(current, stoppedAt)
     if (current.mode !== 'countdown' && ms >= MAX_TIMER_MS) {
       persist(sessionsRef.current.filter((timer) => timer.id !== sessionId))
       setNotice({ message: `「${current.taskName}」超过 5 小时，已停止且未保存`, type: 'error' })
@@ -393,18 +408,20 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     }
 
     const minutes = elapsedMsToMinutes(ms)
-    const minuteAllocations = elapsedMsByDateToMinutes(getElapsedMsByDate(current))
+    const minuteAllocations = elapsedMsByDateToMinutes(getElapsedMsByDate(current, stoppedAt))
     const targets = getSessionTargets(current)
     persist(sessionsRef.current.filter((timer) => timer.id !== sessionId))
 
     if (current.completionKind === 'reading') {
+      const readingId = createTimerId()
       const pending: PendingReadingCompletion = {
-        id: createTimerId(),
+        id: readingId,
         bookTitle: current.taskName.trim(),
         date: current.date,
         minutes,
         minuteAllocations,
-        completedAt: new Date().toISOString(),
+        completedAt: new Date(stoppedAt).toISOString(),
+        timelineByDate: timerTimelineByDate(current, minuteAllocations, stoppedAt, readingId),
       }
       savePendingReadingCompletion(pending)
       setPendingReadingCompletion(pending)
@@ -418,6 +435,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
         date: current.date,
         minutes,
         minuteAllocations,
+        timelineByDate: timerTimelineByDate(current, minuteAllocations, stoppedAt),
       }], `已结束「${current.taskName}」，记录 ${minutes} 分钟`)
       const readingTarget = targets.length === 1 && targets[0].category === 'reading'
         ? targets[0]
@@ -464,7 +482,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     for (const [date, minutes] of Object.entries(minuteAllocations)) {
       const existing = nextByDate.has(date) ? nextByDate.get(date) : getRecordByDate(date)
       const next = appendTaskMinutesToRecord(existing, date, 'reading', pending.bookTitle, minutes)
-      if (next) nextByDate.set(date, next)
+      if (next) nextByDate.set(date, { ...next, timeline: [...(next.timeline ?? []), ...(pending.timelineByDate?.[date] ?? [])] })
     }
 
     const logDate = Object.keys(minuteAllocations).sort().at(-1) ?? pending.date

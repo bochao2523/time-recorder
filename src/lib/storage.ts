@@ -1,6 +1,7 @@
 import type { Category, CategoryDefinition, CategorySubItem, CategorySubItems, DailyRecord, ImportMode, ReadingBookMeta, ReadingLogEntry } from '../types'
 import { minutesFromSubItems, subItemsFromRecord } from './categoryItems'
 import { normalizeReadingLogs } from './readingLogs'
+import { normalizeTimeline } from './timeline'
 
 const STORAGE_KEY = 'time-tracker:records'
 const READING_BOOKS_STORAGE_KEY = 'time-tracker:reading-books'
@@ -117,6 +118,7 @@ export function normalizeRecord(raw: DailyRecord): DailyRecord {
     minutes,
     subItems,
     readingLogs: normalizeReadingLogs(raw.readingLogs),
+    timeline: normalizeTimeline(raw.timeline, subItems),
   }
 }
 

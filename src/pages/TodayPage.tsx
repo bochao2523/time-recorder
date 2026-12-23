@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageCard } from '../components/layout/Layout'
 import { DatePicker } from '../components/common/DatePicker'
 import { CategoryInput } from '../components/common/CategoryInput'
@@ -77,6 +77,7 @@ function formatSummaryTotal(minutes: number): string {
 }
 
 export function TodayPage() {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { records, getRecordByDate, upsertRecord, deleteRecord } = useRecords()
   const { sessions, now, start, openModal, pushNotice } = useTimer()
@@ -245,7 +246,7 @@ export function TodayPage() {
     const timer = setTimeout(() => {
       const existing = getRecordByDate(selectedDate)
       const preservedReadingLogs = existing?.readingLogs ?? []
-      const pending = buildRecordFromForm(selectedDate, subItems, preservedReadingLogs)
+      const pending = buildRecordFromForm(selectedDate, subItems, preservedReadingLogs, existing?.timeline)
 
       if (!pending) {
         if (existing) {
@@ -411,6 +412,7 @@ export function TodayPage() {
         </button>
       </section>
 
+      <button type="button" onClick={() => navigate(`/history/timeline?date=${selectedDate}`)} className="calico-surface stitched-light flex min-h-14 w-full items-center justify-between rounded-[14px] px-4 text-sm font-extrabold text-terracotta"><span>每日时间轴</span><span>查看 ›</span></button>
       <div id="manual-entry" className="space-y-2.5 scroll-mt-24">
         <div className="flex items-center gap-2 px-1 pb-0.5 pt-1">
           <span className="depot-eyelet" aria-hidden />

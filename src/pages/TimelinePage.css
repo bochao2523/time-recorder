@@ -1,0 +1,6 @@
+.timeline-chart { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; height: 344px; padding-block: 10px; }
+.timeline-axis, .timeline-track { position: relative; min-width: 0; }
+.timeline-axis span { position: absolute; right: 0; transform: translateY(-50%); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: #5f5a4c; }
+.timeline-track { background: rgba(14, 58, 46, 0.06); border-inline: 1px solid rgba(14, 58, 46, 0.14); }
+.timeline-gridline { position: absolute; inset-inline: 0; border-top: 1px solid rgba(14, 58, 46, 0.2); }
+.timeline-block { position: absolute; min-height: 2px; border: 1px solid var(--calico); border-radius: 3px; }
