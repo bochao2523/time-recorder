@@ -57,3 +57,23 @@ export function clockMinute(minute: number): string {
   const value = Math.floor(minute)
   return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`
 }
+
+/** Clip each recorded interval to its six-hour band and pack concurrent tasks into separate lanes. */
+export function buildTimelineBands(entries: readonly TimelineEntry[], visibleUntil: number) {
+  const ordered = [...entries].sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute)
+  return [0, 360, 720, 1080].filter((start) => start <= visibleUntil).map((start) => {
+    const end = start + 360
+    const visibleEnd = Math.min(end, visibleUntil)
+    const laneEnds: number[] = []
+    const segments = ordered.flatMap((entry) => {
+      const from = Math.max(start, entry.startMinute)
+      const to = Math.min(visibleEnd, entry.endMinute)
+      if (to <= from) return []
+      let lane = laneEnds.findIndex((laneEnd) => laneEnd <= from)
+      if (lane < 0) lane = laneEnds.length
+      laneEnds[lane] = to
+      return [{ entry, from, to, lane }]
+    })
+    return { start, end, visibleEnd, segments, lanes: Math.max(1, laneEnds.length) }
+  })
+}

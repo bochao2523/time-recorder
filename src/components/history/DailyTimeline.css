@@ -1,0 +1,12 @@
+.daily-timeline-bands { margin-top: 8px; }
+.daily-timeline-band { padding: 12px 0 16px; border-bottom: 1px dashed rgba(14, 58, 46, 0.2); }
+.daily-timeline-band:last-child { border-bottom: 0; padding-bottom: 6px; }
+.daily-timeline-scale { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--depot-green); margin-bottom: 5px; }
+.daily-timeline-rail { position: relative; overflow: hidden; border-radius: 5px; background-color: rgba(14, 58, 46, 0.05); }
+.daily-timeline-elapsed { position: absolute; inset-block: 0; left: 0; background: rgba(14, 58, 46, 0.11); }
+.daily-timeline-tick { position: absolute; inset-block: 0; width: 1px; background: rgba(14, 58, 46, 0.18); }
+.daily-timeline-block { position: absolute; height: 20px; min-width: 2px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10); }
+.daily-timeline-entries { display: grid; gap: 6px; margin-top: 10px; }
+.daily-timeline-entry { display: grid; grid-template-columns: 9px max-content minmax(0, 1fr); gap: 7px; align-items: baseline; }
+.daily-timeline-dot { height: 9px; width: 9px; border-radius: 50%; align-self: start; margin-top: 6px; }
+.daily-timeline-clock { color: var(--depot-green); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
