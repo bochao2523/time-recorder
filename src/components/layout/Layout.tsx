@@ -8,6 +8,7 @@ import { TimerNotice } from '../timer/TimerNotice'
 import { ReadingCompletionModal } from '../reading/ReadingCompletionModal'
 import { ReadingFocusView } from '../reading/ReadingFocusView'
 import { ManualReadingEntryModal } from '../reading/ManualReadingEntryModal'
+import { ReportReminder } from '../reports/ReportReminder'
 import { useTimer } from '../../context/TimerContext'
 
 export function Layout() {
@@ -64,6 +65,7 @@ export function Layout() {
         recordedEntry={pendingReadingLink ?? undefined}
       />
       <ReadingFocusView />
+      <ReportReminder />
       <NavBar />
     </div>
   )

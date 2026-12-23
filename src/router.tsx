@@ -9,6 +9,7 @@ const ReadingBookPage = lazy(() => import('./pages/ReadingBookPage').then((modul
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then((module) => ({ default: module.HistoryPage })))
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })))
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then((module) => ({ default: module.ReportsPage })))
 
 function PageLoader() {
   return (
@@ -40,6 +41,7 @@ export function AppRouter() {
           <Route path="/reading/book" element={<LazyPage><ReadingBookPage /></LazyPage>} />
           <Route path="/history" element={<LazyPage><HistoryPage /></LazyPage>} />
           <Route path="/dashboard" element={<LazyPage><DashboardPage /></LazyPage>} />
+          <Route path="/dashboard/reports" element={<LazyPage><ReportsPage /></LazyPage>} />
           <Route path="/settings" element={<LazyPage><SettingsPage /></LazyPage>} />
         </Route>
       </Routes>

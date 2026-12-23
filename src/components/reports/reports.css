@@ -1,0 +1,15 @@
+.period-report { color: var(--depot-green); overflow-wrap: anywhere; }
+.report-cover { overflow: hidden; }
+.report-total { font-size: clamp(2.2rem, 8vw, 3.75rem); line-height: 1.1; letter-spacing: -0.02em; }
+.report-section { padding: 20px 2px 14px; border-bottom: 1px dashed rgba(14, 58, 46, 0.24); }
+.report-section:last-child { border-bottom: 0; }
+.report-section h3 { font-weight: 800; font-size: 1.0625rem; color: var(--depot-green); }
+.report-trend { display: grid; gap: 3px; margin-top: 16px; }
+.report-trend-column { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.report-trend-track { height: 104px; display: flex; align-items: end; justify-content: center; background: rgba(14, 58, 46, 0.07); border-radius: 3px; overflow: hidden; }
+.report-trend-track span { display: block; width: 100%; background: var(--depot-green); border-radius: 3px 3px 0 0; }
+.report-trend-track span[data-empty='true'] { background: #a8ae98; }
+.report-trend-label { text-align: center; font-size: 10px; font-weight: 700; color: #5f5a4c; min-height: 16px; white-space: nowrap; }
+.report-sheet { background-color: var(--calico); background-image: url('../../assets/depot-calico-cloth-texture.jpg'); background-repeat: repeat; background-size: 320px 320px; }
+.report-sheet-body { overscroll-behavior-y: contain; scrollbar-color: var(--depot-green) var(--calico-deep); }
+@media (max-width: 360px) { .report-trend { gap: 2px; } .report-trend-label { font-size: 9px; } }
