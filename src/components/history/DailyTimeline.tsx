@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCategories } from '../../context/useCategories'
 import { formatDate, formatMinutes } from '../../lib/dateUtils'
-import { buildTimelineBands, clockMinute, taskKey, unassignedTimelineTasks } from '../../lib/timeline'
+import { buildTimelineBands, clockMinute, unassignedTimelineTasks } from '../../lib/timeline'
 import type { DailyRecord } from '../../types'
 import './DailyTimeline.css'
 
@@ -21,6 +21,7 @@ export const DailyTimeline = memo(function DailyTimeline({ date, record }: { dat
   const visibleUntil = date === currentDate ? clock.getHours() * 60 + clock.getMinutes() + clock.getSeconds() / 60 : date < currentDate ? 1440 : -1
   const bands = useMemo(() => buildTimelineBands(record?.timeline ?? [], visibleUntil), [record?.timeline, visibleUntil])
   const unassigned = useMemo(() => unassignedTimelineTasks(record), [record])
+  const unassignedMinutes = unassigned.reduce((sum, item) => sum + item.minutes, 0)
 
   return (
     <section className="calico-surface stitched-light rounded-[14px] p-4" aria-labelledby="daily-timeline-title">
@@ -56,14 +57,7 @@ export const DailyTimeline = memo(function DailyTimeline({ date, record }: { dat
         ))}
       </div>
 
-      {unassigned.length > 0 && <div className="mt-2 border-t border-dashed border-terracotta/25 pt-3">
-        <h3 className="text-sm font-extrabold text-terracotta">未指定时段</h3>
-        <ul className="mt-1 divide-y divide-cream-dark/65">{unassigned.map((item) => {
-          const category = getCategory(item.category)
-          return <li key={taskKey(item.category, item.taskName)} className="flex items-center gap-2 py-2.5 text-sm"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: category.color }} aria-hidden /><span className="min-w-0 flex-1 break-words font-bold text-terracotta">{item.taskName || category.label}</span><span className="shrink-0 text-xs font-bold tabular-nums text-stone-light">{formatMinutes(item.minutes)}</span></li>
-        })}</ul>
-        <button type="button" onClick={() => navigate(`/history/timeline?date=${date}`)} className="mt-2 min-h-11 w-full rounded-[10px] border border-terracotta/25 text-sm font-extrabold text-terracotta active:bg-cream-dark">补充开始时间</button>
-      </div>}
+      {unassignedMinutes > 0 && <p className="mt-2 border-t border-dashed border-terracotta/25 pt-3 text-xs leading-5 text-stone-light">另有 {formatMinutes(unassignedMinutes)} 仅保存了时长的记录，已计入当天总时间。</p>}
     </section>
   )
 })

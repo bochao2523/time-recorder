@@ -243,6 +243,7 @@ export function TodayPage() {
 
   // 输入变更后自动保存（防抖）
   useEffect(() => {
+    if (saveStatusRef.current !== 'pending') return
     const timer = setTimeout(() => {
       const existing = getRecordByDate(selectedDate)
       const preservedReadingLogs = existing?.readingLogs ?? []
