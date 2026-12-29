@@ -14,7 +14,7 @@ export function AppearancePicker() {
         <p className="mt-1 text-xs text-stone-light" role="status">
           {saved ? '点选即可切换，本机会记住你的选择。' : '本次已切换。浏览器无法保存偏好。'}
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
           {appearances.map(({ id, name }) => (
             <label key={id} className="appearance-option">
               <input
@@ -36,7 +36,7 @@ export function AppearancePicker() {
                     : <><i /><i /><i /></>}
                 </span>
               </span>
-              <span className="flex min-h-11 items-center justify-between gap-1 px-2 text-sm font-bold">
+              <span className="appearance-name flex min-h-11 items-center justify-between gap-1 px-1 text-sm font-bold sm:px-2">
                 {name}
                 <span className="appearance-check" aria-hidden="true">
                   {selected === id && <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3 3 7-7" /></svg>}

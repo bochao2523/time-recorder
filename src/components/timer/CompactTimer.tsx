@@ -1,20 +1,27 @@
+import { currentAppearance } from '../../theme/appearance'
+import { useCategories } from '../../context/useCategories'
 import { useTimer } from '../../context/TimerContext'
 import { formatElapsed, getDisplayMs } from '../../lib/timerStorage'
 
-export function SketchTimer() {
+export function CompactTimer() {
   const { sessions, now, pause, resume, stop, openModal } = useTimer()
+  const { getCategory } = useCategories()
   const timer = sessions[0]
   if (!timer) return null
 
   const elapsed = formatElapsed(getDisplayMs(timer, now))
   const paused = timer.status === 'paused'
   const status = paused ? '已暂停' : timer.mode === 'countdown' ? '倒计时' : '计时中'
+  const swiss = currentAppearance() === 'swiss'
+  const name = timer.taskName + (sessions.length > 1 ? ` 等 ${sessions.length} 项` : '')
+  const category = getCategory(timer.category).label
   return (
     <section className="ink-timer" data-paused={paused} aria-label="当前计时">
       <button type="button" className="ink-clock" onClick={openModal} aria-label="管理独立计时器">
         <span className="block truncate">
-          {status} · {timer.taskName}{sessions.length > 1 && ` 等 ${sessions.length} 项`}
+          {status} · {swiss ? category : name}
         </span>
+        {swiss && <strong className="truncate">{name}</strong>}
         <time data-hours={elapsed.length > 5}>{elapsed}</time>
       </button>
       <button type="button" className="ink-pause" aria-label={paused ? '继续计时' : '暂停计时'}

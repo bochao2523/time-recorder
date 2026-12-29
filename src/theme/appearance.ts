@@ -1,13 +1,15 @@
 export const appearances = [
   { id: 'classic', name: '经典帆布', bar: '#063f32' },
   { id: 'sketch', name: '淡彩速写', bar: '#ffffff' },
+  { id: 'swiss', name: '瑞士海报', bar: '#f7f5ee' },
 ] as const
 
 export type Appearance = typeof appearances[number]['id']
 const key = 'time-tracker:appearance'
 
 export function currentAppearance(): Appearance {
-  return document.documentElement.dataset.appearance === 'sketch' ? 'sketch' : 'classic'
+  const active = document.documentElement.dataset.appearance
+  return appearances.find(({ id }) => id === active)?.id ?? 'classic'
 }
 
 function applyAppearance(id: Appearance) {

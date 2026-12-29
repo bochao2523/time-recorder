@@ -295,7 +295,7 @@ export function SessionTimer({ onFinished }: SessionTimerProps) {
                 <p className="text-xs text-stone-light">点一下填入</p>
               </div>
               <div
-                className="horizontal-scroll-region -mx-1 mt-2 flex max-w-full gap-2 overflow-x-auto overflow-y-hidden px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="mt-2 flex max-w-full flex-wrap gap-2"
                 aria-label={`${categoryDefinition.label}常用任务`}
               >
                 {rememberedTaskNames.map((name) => {
@@ -306,7 +306,7 @@ export function SessionTimer({ onFinished }: SessionTimerProps) {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setTaskName(name)}
-                      className={`min-h-11 shrink-0 rounded-[8px] border px-3 text-sm font-bold transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-chrome-yellow/60 ${selected
+                      className={`min-h-11 max-w-full truncate rounded-[8px] border px-3 text-sm font-bold transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-chrome-yellow/60 ${selected
                         ? 'border-depot-green bg-depot-green text-chrome-yellow'
                         : 'border-terracotta/25 bg-calico text-terracotta active:bg-cream-dark'
                       }`}

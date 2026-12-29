@@ -111,7 +111,8 @@ export function CategoryInput({
   categoryTimerActive = false,
   onMinutesCommit,
 }: CategoryInputProps) {
-  const sketch = currentAppearance() === 'sketch'
+  const appearance = currentAppearance()
+  const sketch = appearance === 'sketch'
   const { id: category, label, color } = definition
   const rows = displayItems(items)
   const total = sumSubItemMinutes(items)
@@ -227,6 +228,32 @@ export function CategoryInput({
               aria-label={categoryTimerActive ? `查看「${label}」计时` : `直接为「${label}」计时`}>
               <TimerIcon active={categoryTimerActive} />
               {categoryTimerActive ? '查看' : '计时'}
+            </button>
+          )}
+        </div>
+      ) : appearance === 'swiss' ? (
+        <div className="poster-row">
+          <button type="button" aria-expanded={isExpanded}
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            aria-label={`${label}，${total} 分钟，${isExpanded ? '收起' : '展开'}项目`}>
+            <CategoryIcon category={category} label={label} />
+            <strong className="truncate">{label}</strong>
+            <span className="truncate" title={items.map(item => item.name).filter(Boolean).join('、')}>
+              {items.find(item => item.name.trim())?.name || (isExpanded ? '收起' : '添加项目')}
+            </span>
+            <span className="poster-minutes"><b>{total}</b> 分</span>
+          </button>
+          {onCategoryTimer && (
+            <button type="button" onClick={onCategoryTimer} data-active={categoryTimerActive}
+              aria-label={categoryTimerActive ? `查看「${label}」计时` : `直接为「${label}」计时`}>
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden>
+                {categoryTimerActive
+                  ? <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <circle cx="10" cy="10" r="8" />
+                    <path d="M10 5v5l3 2" />
+                  </g>
+                  : <path d="M6 3L17 10L6 17Z" />}
+              </svg>
             </button>
           )}
         </div>

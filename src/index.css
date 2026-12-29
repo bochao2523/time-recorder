@@ -292,9 +292,3 @@ html.scroll-locked [data-scroll-lock-allow] {
   overscroll-behavior: none;
   touch-action: pan-x pan-y;
 }
-
-.horizontal-scroll-region {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  touch-action: pan-x pan-y;
-}

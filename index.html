@@ -18,6 +18,9 @@
       html[data-appearance="sketch"], html[data-appearance="sketch"] body { background: #fff; }
       html[data-appearance="sketch"] .app-boot { color: #504d48; }
       html[data-appearance="sketch"] .app-boot__mark { background: #fff; border-color: #504d48; box-shadow: none; }
+      html[data-appearance="swiss"], html[data-appearance="swiss"] body { background:#f7f5ee; }
+      html[data-appearance="swiss"] .app-boot { color:#163bcd; }
+      html[data-appearance="swiss"] .app-boot__mark { background:#ff582b; border:0; border-radius:0; box-shadow:none; }
       .app-boot {
         box-sizing: border-box;
         display: grid;
@@ -56,7 +59,11 @@
     <script>
       (() => {
         try {
-          if (localStorage.getItem('time-tracker:appearance') === 'sketch') {
+          const appearance = localStorage.getItem('time-tracker:appearance')
+          if (appearance === 'swiss') {
+            document.documentElement.dataset.appearance = 'swiss'
+            document.querySelector('meta[name="theme-color"]').content = '#f7f5ee'
+          } else if (appearance === 'sketch') {
             document.documentElement.dataset.appearance = 'sketch'
             document.querySelector('meta[name="theme-color"]').content = '#ffffff'
           }
