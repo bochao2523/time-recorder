@@ -274,8 +274,8 @@ html.scroll-locked [data-scroll-lock-allow] {
   }
 
   /* iPhone Safari：键盘弹出时移开固定底栏，避免遮住当前输入框。 */
-  body:has(input:focus, textarea:focus, select:focus) [data-mobile-navigation],
-  body:has(input:focus, textarea:focus, select:focus) [data-timer-floating-bar] {
+  body:has(input:not([type="radio"]):not([type="checkbox"]):focus, textarea:focus, select:focus) [data-mobile-navigation],
+  body:has(input:not([type="radio"]):not([type="checkbox"]):focus, textarea:focus, select:focus) [data-timer-floating-bar] {
     display: none;
   }
 

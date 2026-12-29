@@ -30,7 +30,7 @@ export function NavBar() {
           >
             {({ isActive }) => (
               <>
-                <span className={`flex h-8 min-w-10 items-center justify-center ${isActive ? '' : 'opacity-85'}`}>
+                <span className={`tab-symbol flex h-8 min-w-10 items-center justify-center ${isActive ? '' : 'opacity-85'}`}>
                   <TabIcon path={tab.to} />
                 </span>
                 <span className="depot-display mt-0.5 truncate text-[13px] font-bold tracking-[0.04em] sm:mt-0">{tab.label}</span>

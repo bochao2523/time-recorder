@@ -10,8 +10,10 @@ import { ReadingFocusView } from '../reading/ReadingFocusView'
 import { ManualReadingEntryModal } from '../reading/ManualReadingEntryModal'
 import { ReportReminder } from '../reports/ReportReminder'
 import { useTimer } from '../../context/TimerContext'
+import { currentAppearance } from '../../theme/appearance'
 
 export function Layout() {
+  const sketch = currentAppearance() === 'sketch'
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const { openModal, pendingReadingLink, dismissReadingLink } = useTimer()
@@ -34,8 +36,8 @@ export function Layout() {
         : '今天'
 
   return (
-    <div className="flex min-h-svh w-full min-w-0 max-w-full flex-col">
-      <header className="calico-surface sticky top-0 z-20 w-full min-w-0 max-w-full border-b border-terracotta/30">
+    <div data-section={pathname.split('/')[1] || 'today'} className="flex min-h-svh w-full min-w-0 max-w-full flex-col">
+      <header className="app-masthead calico-surface sticky top-0 z-20 w-full min-w-0 max-w-full border-b border-terracotta/30">
         <div
           className="mx-auto flex min-h-11 max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4"
           style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
@@ -44,10 +46,16 @@ export function Layout() {
             <span className="depot-eyelet" aria-hidden />
             <div className="min-w-0">
               <p className="depot-display text-[10px] font-bold uppercase leading-none tracking-[0.12em] text-terracotta/70">TIME DEPOT</p>
-              <h1 id="app-page-title" tabIndex={-1} className="truncate text-xl font-extrabold leading-tight tracking-[-0.02em] text-terracotta sm:text-2xl">{pageTitle}</h1>
+              <h1 id="app-page-title" tabIndex={-1} className="truncate text-xl font-extrabold leading-tight tracking-[-0.02em] text-terracotta sm:text-2xl">{sketch && pathname === '/' ? '时间站' : pageTitle}</h1>
             </div>
           </div>
-          <TimerHeaderButton hideIdle={pathname === '/' || pathname === '/reading'} />
+          {sketch && pathname === '/' ? (
+            <button type="button" className="ink-pill" onClick={() => {
+              const section = document.getElementById('manual-entry')
+              section?.scrollIntoView({ block: 'start' })
+              section?.querySelector<HTMLElement>('[aria-expanded]')?.focus({ preventScroll: true })
+            }}>＋ 补记</button>
+          ) : <TimerHeaderButton hideIdle={pathname === '/' || pathname === '/reading'} />}
         </div>
       </header>
 

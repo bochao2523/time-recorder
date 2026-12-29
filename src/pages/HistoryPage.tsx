@@ -105,7 +105,7 @@ export function HistoryPage() {
     <div className="flex flex-col gap-3">
       <div
         aria-live="polite"
-        className="depot-cloth stitched-panel grid grid-cols-3 divide-x divide-chrome-yellow/30 rounded-[14px] px-2 py-4 text-chrome-yellow"
+        className="history-summary depot-cloth stitched-panel grid grid-cols-3 divide-x divide-chrome-yellow/30 rounded-[14px] px-2 py-4 text-chrome-yellow"
       >
         <HistoryStatCard label="本月总时间" value={totalStat.value} unit={totalStat.unit} accent />
         <HistoryStatCard label="本月日均" value={avgStat.value} unit={avgStat.unit} />

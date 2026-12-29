@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Category, CategoryDefinition, CategorySubItem } from '../../types'
 import { sumSubItemMinutes } from '../../lib/categoryItems'
+import { currentAppearance } from '../../theme/appearance'
+import { TaskSketch } from './TaskSketch'
 import { categoryForeground } from '../../theme/colors'
 
 interface CategoryInputProps {
@@ -109,10 +111,16 @@ export function CategoryInput({
   categoryTimerActive = false,
   onMinutesCommit,
 }: CategoryInputProps) {
+  const sketch = currentAppearance() === 'sketch'
   const { id: category, label, color } = definition
   const rows = displayItems(items)
   const total = sumSubItemMinutes(items)
   const [isExpanded, setIsExpanded] = useState(false)
+  const entryRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (sketch && isExpanded) entryRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [sketch, isExpanded])
+
   /** 分钟输入草稿：删光时显示空，失焦后再提交 0，避免改数时整行被自动清掉 */
   const [minutesDraft, setMinutesDraft] = useState<Record<number, string>>({})
   const minuteInputRefs = useRef(new Map<number, HTMLInputElement>())
@@ -202,65 +210,85 @@ export function CategoryInput({
 
   return (
     <section
-      className="calico-surface stitched-light w-full min-w-0 max-w-full overflow-hidden rounded-[14px] px-3.5 sm:px-4"
+      ref={entryRef}
+      className="task-entry calico-surface stitched-light w-full min-w-0 max-w-full overflow-hidden rounded-[14px] px-3.5 sm:px-4"
     >
-      <div className="flex min-h-[4.5rem] items-center gap-1">
-        <button
-          type="button"
-          aria-expanded={isExpanded}
-          onClick={() => setIsExpanded((expanded) => !expanded)}
-          className="flex min-h-[4.5rem] min-w-0 flex-1 items-center justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-chrome-yellow"
-        >
-          <span className="flex min-w-0 items-center gap-2">
-            <span
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)]"
-              style={{ backgroundColor: color, color: categoryForeground(color) }}
-            >
-              <CategoryIcon category={category} label={label} />
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-extrabold text-terracotta">{label}</span>
-              <span className="block truncate text-[11px] font-medium text-stone-light">{items.length > 0 ? `${items.length} 个项目` : '点开添加项目'}</span>
-            </span>
-          </span>
-          <span className="flex shrink-0 items-center gap-1 text-sm text-stone-light">
-            <span className={total > 0 ? 'depot-display font-extrabold text-terracotta' : 'font-semibold text-terracotta'}>
-              {total > 0 ? <><span className="font-semibold text-stone-800">{total}</span> 分</> : isExpanded ? '收起' : '添加'}
-            </span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={isExpanded ? 'rotate-180' : ''}
-              aria-hidden
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </span>
-        </button>
-
-        {onCategoryTimer && (
+      {sketch ? (
+        <div className="ink-task">
+          <button type="button" aria-expanded={isExpanded}
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            aria-label={`${label}，${total} 分钟，${isExpanded ? '收起' : '展开'}项目`}>
+            <TaskSketch category={category} label={label} />
+            <strong>{label}</strong>
+            <span>{total} 分</span>
+          </button>
+          {onCategoryTimer && (
+            <button type="button" onClick={onCategoryTimer} data-active={categoryTimerActive}
+              aria-label={categoryTimerActive ? `查看「${label}」计时` : `直接为「${label}」计时`}>
+              <TimerIcon active={categoryTimerActive} />
+              {categoryTimerActive ? '查看' : '计时'}
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="flex min-h-[4.5rem] items-center gap-1">
           <button
             type="button"
-            onClick={onCategoryTimer}
-            aria-label={categoryTimerActive ? `查看「${label}」计时` : `直接为「${label}」计时`}
-            title={categoryTimerActive ? '查看计时' : `直接记录${label}`}
-            className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-chrome-yellow active:opacity-80 ${
-              categoryTimerActive
-                ? 'border-chrome-yellow bg-terracotta text-chrome-yellow'
-                : 'border-terracotta/25 bg-calico text-terracotta hover:bg-terracotta hover:text-chrome-yellow'
-            }`}
+            aria-expanded={isExpanded}
+            onClick={() => setIsExpanded((expanded) => !expanded)}
+            className="flex min-h-[4.5rem] min-w-0 flex-1 items-center justify-between gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-chrome-yellow"
           >
-            <TimerIcon active={categoryTimerActive} />
-            <span className="text-[10px] font-extrabold leading-none">计时</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)]"
+                style={{ backgroundColor: color, color: categoryForeground(color) }}
+              >
+                <CategoryIcon category={category} label={label} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-extrabold text-terracotta">{label}</span>
+                <span className="block truncate text-[11px] font-medium text-stone-light">{items.length > 0 ? `${items.length} 个项目` : '点开添加项目'}</span>
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1 text-sm text-stone-light">
+              <span className={total > 0 ? 'depot-display font-extrabold text-terracotta' : 'font-semibold text-terracotta'}>
+                {total > 0 ? <><span className="font-semibold text-stone-800">{total}</span> 分</> : isExpanded ? '收起' : '添加'}
+              </span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={isExpanded ? 'rotate-180' : ''}
+                aria-hidden
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
           </button>
-        )}
-      </div>
+
+          {onCategoryTimer && (
+            <button
+              type="button"
+              onClick={onCategoryTimer}
+              aria-label={categoryTimerActive ? `查看「${label}」计时` : `直接为「${label}」计时`}
+              title={categoryTimerActive ? '查看计时' : `直接记录${label}`}
+              className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-chrome-yellow active:opacity-80 ${
+                categoryTimerActive
+                  ? 'border-chrome-yellow bg-terracotta text-chrome-yellow'
+                  : 'border-terracotta/25 bg-calico text-terracotta hover:bg-terracotta hover:text-chrome-yellow'
+              }`}
+            >
+              <TimerIcon active={categoryTimerActive} />
+              <span className="text-[10px] font-extrabold leading-none">计时</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {isExpanded && <div className="border-t border-dashed border-terracotta/30 pb-3.5 pt-3.5">
       {rememberedTaskNames.length > 0 && (

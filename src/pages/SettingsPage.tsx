@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { AppearancePicker } from '../components/common/AppearancePicker'
 import { PageCard } from '../components/layout/Layout'
 import { Toast } from '../components/common/Toast'
 import { useRecords } from '../context/RecordsContext'
@@ -153,7 +154,9 @@ export function SettingsPage() {
         onHide={() => setToast((t) => ({ ...t, visible: false }))}
       />
 
-      <section className="depot-cloth stitched-panel rounded-[14px] px-4 py-4 text-chrome-yellow">
+      <AppearancePicker />
+
+      <section className="storage-summary depot-cloth stitched-panel rounded-[14px] px-4 py-4 text-chrome-yellow">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-chrome-yellow/45">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
@@ -173,7 +176,7 @@ export function SettingsPage() {
 
         <div className="divide-y divide-dashed divide-terracotta/20">
           <div className="flex min-h-[4.75rem] items-center gap-3 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#0f6b56] text-white" aria-hidden>
+            <span className="preference-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#0f6b56] text-white" aria-hidden>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
             </span>
             <div className="min-w-0 flex-1">
@@ -184,14 +187,14 @@ export function SettingsPage() {
               type="button"
               onClick={handleInstall}
               disabled={pwaInstall.installed}
-              className="min-h-11 shrink-0 rounded-[10px] border border-terracotta/25 bg-calico px-3 text-sm font-extrabold text-terracotta active:bg-cream-dark disabled:border-[#0f6b56]/20 disabled:text-[#0f6b56] disabled:opacity-100"
+              className="preference-action min-h-11 shrink-0 rounded-[10px] border border-terracotta/25 bg-calico px-3 text-sm font-extrabold text-terracotta active:bg-cream-dark disabled:border-[#0f6b56]/20 disabled:text-[#0f6b56] disabled:opacity-100"
             >
               {pwaInstall.installed ? '已安装' : pwaInstall.canPrompt ? '安装' : '查看方法'}
             </button>
           </div>
 
           <div className="flex min-h-[4.75rem] items-center gap-3 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#f04b6f] text-white" aria-hidden>
+            <span data-tone="rose" className="preference-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#f04b6f] text-white" aria-hidden>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>
             </span>
             <div className="min-w-0 flex-1">
@@ -207,14 +210,14 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={handleNotifications}
-              className={`min-h-11 shrink-0 rounded-[10px] px-3 text-sm font-extrabold active:opacity-80 ${notificationsEnabled ? 'bg-[#0f6b56] text-white' : 'border border-terracotta/25 bg-calico text-terracotta'}`}
+              className={`min-h-11 shrink-0 rounded-[10px] px-3 text-sm font-extrabold active:opacity-80 ${notificationsEnabled ? 'preference-icon bg-[#0f6b56] text-white' : 'border border-terracotta/25 bg-calico text-terracotta'}`}
             >
               {notificationsEnabled ? '已开启' : notificationCapability === 'denied' ? '查看设置' : '开启'}
             </button>
           </div>
 
           <div className="flex min-h-[4.75rem] items-center gap-3 py-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#1467d4] text-white" aria-hidden>
+            <span data-tone="blue" className="preference-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#1467d4] text-white" aria-hidden>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
             </span>
             <div className="min-w-0 flex-1">
@@ -229,7 +232,7 @@ export function SettingsPage() {
               type="button"
               onClick={handlePersistentStorage}
               disabled={storageState === 'protected' || storageState === 'checking'}
-              className="min-h-11 shrink-0 rounded-[10px] border border-terracotta/25 bg-calico px-3 text-sm font-extrabold text-terracotta active:bg-cream-dark disabled:text-[#1467d4] disabled:opacity-100"
+              className="preference-action min-h-11 shrink-0 rounded-[10px] border border-terracotta/25 bg-calico px-3 text-sm font-extrabold text-terracotta active:bg-cream-dark disabled:text-[#1467d4] disabled:opacity-100"
             >
               {storageState === 'checking' ? '检查中' : storageState === 'protected' ? '已保护' : '申请保护'}
             </button>

@@ -116,7 +116,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-3">
-      <button type="button" onClick={() => navigate('/dashboard/reports')} className="calico-surface stitched-light flex min-h-20 w-full items-center gap-3 rounded-[14px] p-4 text-left text-terracotta">
+      <button type="button" onClick={() => navigate('/dashboard/reports')} className="report-link calico-surface stitched-light flex min-h-20 w-full items-center gap-3 rounded-[14px] p-4 text-left text-terracotta">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-terracotta text-chrome-yellow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg></span>
         <span className="min-w-0 flex-1"><span className="block text-lg font-extrabold">报告档案</span><span className="mt-0.5 block text-xs font-medium text-stone-light">周报 · 月报 · 年报</span></span>
         <svg className="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 18 6-6-6-6" /></svg>

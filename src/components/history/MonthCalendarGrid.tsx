@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import type { DailyRecord } from '../../types'
 import { getTotalMinutes } from '../../lib/stats'
 import { today } from '../../lib/dateUtils'
+import { currentAppearance } from '../../theme/appearance'
 import { categoryForeground, colors } from '../../theme/colors'
 
 interface MonthCalendarGridProps {
@@ -34,8 +35,10 @@ function buildMonthGrid(year: number, month: number): CalendarCell[] {
   return cells
 }
 
-const HEATMAP_EMPTY = '#F0EDE9'
-const HEATMAP_FULL = colors.terracotta
+const calendarPalettes = {
+  classic: { empty: '#F0EDE9', full: colors.terracotta },
+  sketch: { empty: '#FCF3ED', full: '#A44227' },
+}
 
 function interpolateHex(start: string, end: string, ratio: number): string {
   const channel = (hex: string, offset: number) => Number.parseInt(hex.slice(offset, offset + 2), 16)
@@ -45,13 +48,13 @@ function interpolateHex(start: string, end: string, ratio: number): string {
   return `#${mixed.map((value) => value.toString(16).padStart(2, '0')).join('')}`
 }
 
-/** 图例与日期格共用同一条米白 → 车厂绿强度色阶。 */
-function heatCellColor(minutes: number, maxMinutes: number): { bg: string; text: string } {
+/** 日期格与图例使用同一条色阶。 */
+function heatCellColor(minutes: number, maxMinutes: number, { empty, full }: { empty: string; full: string }) {
   if (minutes <= 0) {
-    return { bg: HEATMAP_EMPTY, text: colors.stoneLight }
+    return { bg: empty, text: colors.stoneLight }
   }
   const ratio = maxMinutes > 0 ? Math.min(minutes / maxMinutes, 1) : 1
-  const bg = interpolateHex(HEATMAP_EMPTY, HEATMAP_FULL, ratio)
+  const bg = interpolateHex(empty, full, ratio)
   return {
     bg,
     text: categoryForeground(bg),
@@ -65,6 +68,7 @@ export function MonthCalendarGrid({
   onMonthChange,
   onDayClick,
 }: MonthCalendarGridProps) {
+  const palette = calendarPalettes[currentAppearance()]
   const now = dayjs()
   const viewed = dayjs(viewMonth)
   const viewYear = viewed.year()
@@ -146,7 +150,7 @@ export function MonthCalendarGrid({
           const record = recordMap.get(cell.date)
           const minutes = record ? getTotalMinutes(record) : 0
           const isFuture = cell.date > todayStr
-          const { bg, text } = heatCellColor(minutes, monthMaxMinutes)
+          const { bg, text } = heatCellColor(minutes, monthMaxMinutes, palette)
           const isToday = cell.date === todayStr
           const isSelected = cell.date === selectedDate
 
@@ -173,7 +177,7 @@ export function MonthCalendarGrid({
         <div
           className="h-2.5 flex-1 max-w-[120px] rounded-full"
           style={{
-            background: `linear-gradient(to right, ${HEATMAP_EMPTY}, ${HEATMAP_FULL})`,
+            background: `linear-gradient(to right, ${palette.empty}, ${palette.full})`,
           }}
         />
         <span>多</span>
