@@ -36,6 +36,7 @@ function buildMonthGrid(year: number, month: number): CalendarCell[] {
 }
 
 const calendarPalettes = {
+  puppy: { empty: '#F5EFDC', full: '#486335' },
   swiss: { empty: '#F1F1F8', full: '#163BCD' },
   classic: { empty: '#F0EDE9', full: colors.terracotta },
   sketch: { empty: '#FCF3ED', full: '#A44227' },

@@ -30,6 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globPatterns: ['**/*.{js,css,html}', 'assets/puppy-*.webp'],
         importScripts: ['notification-sw.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,

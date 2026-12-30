@@ -18,6 +18,9 @@
       html[data-appearance="sketch"], html[data-appearance="sketch"] body { background: #fff; }
       html[data-appearance="sketch"] .app-boot { color: #504d48; }
       html[data-appearance="sketch"] .app-boot__mark { background: #fff; border-color: #504d48; box-shadow: none; }
+      html[data-appearance="puppy"], html[data-appearance="puppy"] body { background:#fffbf2; }
+      html[data-appearance="puppy"] .app-boot { color:#384e30; }
+      html[data-appearance="puppy"] .app-boot__mark { background:#ffdf89; border:0; box-shadow:none; }
       html[data-appearance="swiss"], html[data-appearance="swiss"] body { background:#f7f5ee; }
       html[data-appearance="swiss"] .app-boot { color:#163bcd; }
       html[data-appearance="swiss"] .app-boot__mark { background:#ff582b; border:0; border-radius:0; box-shadow:none; }
@@ -60,7 +63,10 @@
       (() => {
         try {
           const appearance = localStorage.getItem('time-tracker:appearance')
-          if (appearance === 'swiss') {
+          if (appearance === 'puppy') {
+            document.documentElement.dataset.appearance = 'puppy'
+            document.querySelector('meta[name="theme-color"]').content = '#fffbf2'
+          } else if (appearance === 'swiss') {
             document.documentElement.dataset.appearance = 'swiss'
             document.querySelector('meta[name="theme-color"]').content = '#f7f5ee'
           } else if (appearance === 'sketch') {

@@ -12,16 +12,17 @@ export function CompactTimer() {
   const elapsed = formatElapsed(getDisplayMs(timer, now))
   const paused = timer.status === 'paused'
   const status = paused ? '已暂停' : timer.mode === 'countdown' ? '倒计时' : '计时中'
-  const swiss = currentAppearance() === 'swiss'
+  const showCategory = currentAppearance() !== 'sketch'
   const name = timer.taskName + (sessions.length > 1 ? ` 等 ${sessions.length} 项` : '')
   const category = getCategory(timer.category).label
   return (
     <section className="ink-timer" data-paused={paused} aria-label="当前计时">
+      <span aria-hidden className="puppy-pose" data-pose={paused ? 'nap' : 'run'} />
       <button type="button" className="ink-clock" onClick={openModal} aria-label="管理独立计时器">
         <span className="block truncate">
-          {status} · {swiss ? category : name}
+          {status} · {showCategory ? category : name}
         </span>
-        {swiss && <strong className="truncate">{name}</strong>}
+        {showCategory && <strong className="truncate">{name}</strong>}
         <time data-hours={elapsed.length > 5}>{elapsed}</time>
       </button>
       <button type="button" className="ink-pause" aria-label={paused ? '继续计时' : '暂停计时'}

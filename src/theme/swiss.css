@@ -117,7 +117,7 @@
   }
 }
 
-:root[data-appearance="swiss"] .today-page {
+:root:is([data-appearance="swiss"], [data-appearance="puppy"]) .today-page {
   --gutter:clamp(12px,4vw,20px);
   & > :first-child { margin:0; padding:0; border:0; }
   & .date-control { border:0; border-radius:0; }
@@ -242,7 +242,7 @@
 }
 
 @media (max-width:365px) {
-  :root[data-appearance="swiss"] .today-page {
+  :root:is([data-appearance="swiss"], [data-appearance="puppy"]) .today-page {
     & .ink-timer { gap:6px; }
     & .poster-row strong { font-size:15px; }
     & .poster-row > button:first-child { grid-template-columns:22px minmax(0,1fr) minmax(0,1.2fr) auto; }

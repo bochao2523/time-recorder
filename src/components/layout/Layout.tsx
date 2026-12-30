@@ -44,6 +44,7 @@ export function Layout() {
         >
           <div className="flex min-w-0 items-center gap-3">
             <span className="depot-eyelet" aria-hidden />
+            <span className="puppy-pose" data-pose={pathname.split('/')[1]} aria-hidden />
             <div className="min-w-0">
               <p className="depot-display text-[10px] font-bold uppercase leading-none tracking-[0.12em] text-terracotta/70">TIME DEPOT</p>
               <h1 id="app-page-title" tabIndex={-1} className="truncate text-xl font-extrabold leading-tight tracking-[-0.02em] text-terracotta sm:text-2xl">{sketch && pathname === '/' ? '时间站' : pageTitle}</h1>

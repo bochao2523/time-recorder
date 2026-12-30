@@ -82,7 +82,7 @@ function formatSummaryTotal(minutes: number): string {
 export function TodayPage() {
   const appearance = currentAppearance()
   const sketch = appearance === 'sketch'
-  const swiss = appearance === 'swiss'
+  const compactSummary = appearance === 'swiss' || appearance === 'puppy'
   const [searchParams] = useSearchParams()
   const { records, getRecordByDate, upsertRecord, deleteRecord } = useRecords()
   const { sessions, now, start, openModal, pushNotice } = useTimer()
@@ -138,7 +138,7 @@ export function TodayPage() {
   const recordedCategories = useMemo(() => (
     summaryCategories.filter(category => sumSubItemMinutes(subItems[category.id]) > 0)
   ), [summaryCategories, subItems])
-  const displayedCategories = swiss && recordedCategories.length ? recordedCategories : summaryCategories
+  const displayedCategories = compactSummary && recordedCategories.length ? recordedCategories : summaryCategories
 
   const allActiveCategoriesComplete = useMemo(() => (
     activeCategories.length > 0 && activeCategories.every((category) => (
@@ -165,6 +165,9 @@ export function TodayPage() {
     ]))
   ), [activeCategories, records, selectedDate])
   const primaryTimer = sessions[0] ?? null
+  const [onCushion, setOnCushion] = useState(false)
+  const running = sessions.some(session => session.status === 'running')
+  const puppyScene = sessions.length ? (running ? 'cafe' : 'night') : (onCushion ? 'cushion' : 'meadow')
 
   const handleSubItemsChange = useCallback((cat: Category, items: CategorySubItems[Category]) => {
     setSubItems((prev) => ({ ...prev, [cat]: items ?? [] }))
@@ -347,12 +350,22 @@ export function TodayPage() {
             visible={showCompletionCelebration}
           />
           <div className="summary-breakdown grid min-w-0 gap-3 sm:grid-cols-[minmax(12.5rem,auto)_minmax(0,1fr)] sm:items-end sm:gap-5">
-            <div className="summary-lead min-w-0 overflow-hidden border-b border-chrome-yellow/35 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-5">
+            <div
+              data-scene={appearance === 'puppy' ? puppyScene : undefined}
+              className="summary-lead min-w-0 overflow-hidden border-b border-chrome-yellow/35 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-5">
+              {appearance === 'puppy' && !sessions.length && (
+                <button
+                  type="button"
+                  className="puppy-scene-toggle"
+                  aria-label="切换小狗插画"
+                  onClick={() => setOnCushion(value => !value)}
+                />
+              )}
               <div className="summary-heading flex min-w-0 items-center gap-2">
                 <p id="today-total-title" className="depot-display text-sm font-extrabold tracking-[0.08em] text-chrome-yellow/85">
                   {selectedDate === today() ? '今日已记录' : formatDisplayDate(selectedDate)}
                 </p>
-                {swiss && <span className="ml-auto text-xs">{recordedCategories.length} 项任务</span>}
+                {appearance === 'swiss' && <span className="ml-auto text-xs">{recordedCategories.length} 项任务</span>}
                 {allActiveCategoriesComplete && (
                   <span className="shrink-0 rounded-[10px] border border-chrome-yellow/55 bg-chrome-yellow px-1.5 py-0.5 text-xs font-extrabold leading-none text-depot-green">
                     全部打卡
@@ -360,7 +373,7 @@ export function TodayPage() {
                 )}
               </div>
               <p className="depot-display mt-1 max-w-full whitespace-nowrap text-[2.25rem] font-extrabold leading-none tracking-[-0.02em] text-chrome-yellow sm:text-[2.65rem]">
-                {swiss ? (
+                {compactSummary ? (
                   <span className="poster-total" data-long={total >= 6000}>
                     {total >= 60 && <><b>{Math.floor(total / 60)}</b>小时</>}
                     <b>{total % 60}</b>分
@@ -407,9 +420,9 @@ export function TodayPage() {
               onClick={openModal}
               className="calico-surface stitched-light flex min-h-16 min-w-0 items-center justify-center gap-2 rounded-[12px] px-2 text-left text-sm font-extrabold text-terracotta active:bg-cream-dark"
             >
-              <svg className="shrink-0" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{swiss ? <path d="M12 4v16M4 12h16" /> : <><circle cx="12" cy="12" r="9" /><path d="m10 8 6 4-6 4V8Z" /></>}</svg>
+              <svg className="shrink-0" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{compactSummary ? <path d="M12 4v16M4 12h16" /> : <><circle cx="12" cy="12" r="9" /><path d="m10 8 6 4-6 4V8Z" /></>}</svg>
               <span className="min-w-0 leading-tight">
-                {sessions.length && !swiss ? '管理计时器' : '开始计时'}
+                {sessions.length && !compactSummary ? '管理计时器' : '开始计时'}
                 <span className="mt-1 block text-[11px] font-semibold text-stone-light">
                   {sessions.length ? `${sessions.length} 项分别控制` : '可连续添加任务'}
                 </span>
@@ -458,7 +471,7 @@ export function TodayPage() {
             <button type="button" className="ink-pill ml-auto" onClick={openModal}>
               {sessions.length ? '管理计时器' : '＋ 开始计时'}
             </button>
-          ) : swiss ? (
+          ) : compactSummary ? (
             <span className="ml-auto text-xs font-semibold text-stone-light">累计时长</span>
           ) : <p className="ml-auto text-xs font-medium text-stone-light">点计时直接开始 · 点卡片添加项目</p>}
         </div>

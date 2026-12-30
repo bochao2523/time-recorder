@@ -14,7 +14,7 @@ export function AppearancePicker() {
         <p className="mt-1 text-xs text-stone-light" role="status">
           {saved ? '点选即可切换，本机会记住你的选择。' : '本次已切换。浏览器无法保存偏好。'}
         </p>
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
           {appearances.map(({ id, name }) => (
             <label key={id} className="appearance-option">
               <input

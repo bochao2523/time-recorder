@@ -2,6 +2,7 @@ export const appearances = [
   { id: 'classic', name: '经典帆布', bar: '#063f32' },
   { id: 'sketch', name: '淡彩速写', bar: '#ffffff' },
   { id: 'swiss', name: '瑞士海报', bar: '#f7f5ee' },
+  { id: 'puppy', name: '小狗陪伴', bar: '#fffbf2' },
 ] as const
 
 export type Appearance = typeof appearances[number]['id']

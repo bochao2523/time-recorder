@@ -1,0 +1,187 @@
+[data-preview="puppy"] {
+  background:#ffe7a5 url('../assets/puppy-meadow.webp') center / cover;
+  aspect-ratio:2;
+}
+[data-preview="puppy"] .appearance-sample {
+  color:#443223;
+  background:none;
+  width:50%;
+  font-size:clamp(12px,3.6vw,20px);
+}
+[data-preview="puppy"] .appearance-icons { display:none; }
+
+:root[data-appearance="puppy"] {
+  --paper:#fffbf2;
+  --navy:#403023;
+  --blue:#425d39;
+  --orange:#ffcc6b;
+  --line:#e6ddcc;
+  --depot-green:var(--blue);
+  --depot-green-deep:#2d4327;
+  --depot-ink:var(--navy);
+  --calico:var(--paper);
+  --calico-deep:#f2ead9;
+  --chrome-yellow:#ffe199;
+  --color-chrome-yellow:#ffe199;
+  --color-depot-green:var(--blue);
+  --color-depot-deep:#2d4327;
+  --color-depot-ink:var(--navy);
+  --color-calico:var(--paper);
+  --color-terracotta:var(--navy);
+  --color-terracotta-light:#fff7e1;
+  --color-stone-light:#716450;
+  --color-cream:#f8f1e2;
+  --color-cream-dark:#eadfc9;
+  --color-teal:var(--blue);
+  background:var(--paper);
+  color:var(--navy);
+
+  & body, & .calico-surface, & .monthly-category-sheet, & .report-sheet {
+    background:var(--paper);
+    color:var(--navy);
+  }
+  & .calico-surface::before, & .depot-cloth::before, & .depot-eyelet, & .app-masthead p.depot-display { display:none; }
+  & .depot-cloth { background:var(--blue); }
+  & .stitched-panel, & .stitched-light { box-shadow:none; border:1px solid var(--line); }
+  & .app-masthead { border-color:var(--line); }
+  & [data-section="today"] .app-masthead {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+  & [data-section="today"] .app-masthead button { display:none; }
+  & [data-section="today"] > main {
+    max-width:40rem;
+    padding-inline:clamp(14px,4vw,24px);
+    padding-top:max(10px,env(safe-area-inset-top));
+  }
+  & [data-mobile-navigation] { background:var(--paper); border-color:var(--line); box-shadow:none; }
+  & [data-mobile-navigation] a { color:#776a59; border:0; }
+  & [data-mobile-navigation] a[aria-current] { color:var(--blue); background:#eef1df; }
+  & [data-mobile-navigation] .depot-display { font-family:inherit; font-weight:700; line-height:1.4; letter-spacing:0; font-size:13px; }
+  & :is(button,input,select,textarea,a):focus-visible { outline:2px solid var(--blue); outline-offset:-3px; }
+  & .depot-cloth :focus-visible { outline-color:var(--paper); }
+  & .appearance-check { border-radius:50%; }
+}
+
+:root[data-appearance="puppy"] .today-page {
+  & .date-heading { color:var(--navy); font-size:29px; }
+  & .date-control > div { min-height:56px; }
+  & .date-value { font-size:14px; }
+  & .day-summary { overflow:hidden; border-radius:22px; background:white; border:1px solid var(--line); }
+  & .summary-breakdown { padding:0; background:transparent; }
+  & .summary-lead {
+    aspect-ratio:2;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:0 0 9% 5%;
+    background:#ffe7a5 url('../assets/puppy-meadow.webp') center / cover;
+    border:0;
+  }
+  & #today-total-title { font:700 clamp(13px,4cqi,19px)/1.5 system-ui,sans-serif; color:#68502d; }
+  & .summary-heading > span { background:#fff6d9; color:var(--blue); }
+  & .poster-total { color:var(--navy); font-size:4.6cqi; gap:.23em; }
+  & .poster-total b { font-size:15.2cqi; }
+  & .poster-total[data-long=true] b { font-size:10cqi; }
+  & .summary-categories { margin:0; padding:14px 4%; }
+  & .summary-categories > div > div { border-color:var(--line); text-align:center; }
+  & .summary-categories p { color:#75664d; font-size:12px; }
+  & .summary-categories .depot-display { color:var(--navy); font-size:21px; }
+  & .summary-actions { margin:0; padding:0 4% 4%; }
+  & .summary-actions button { min-height:50px; border:1px solid #e8ddc8; border-radius:15px; font-size:15px; background:#fff8e8; }
+  & .summary-actions button:last-of-type { background:var(--blue); color:white; border:0; }
+  & .summary-actions button:active { opacity:.78; }
+  & .summary-actions button:focus-visible { outline-color:currentColor; }
+  & .ink-timer { background:#f0f2e3; border:none; border-radius:18px; padding:12px; min-height:80px; }
+  & .ink-clock span::before { background:#567e32; }
+  & .ink-clock span { color:#536544; }
+  & .ink-clock time { font-size:clamp(27px,9vw,44px); }
+  & .ink-clock time[data-hours=true] { font-size:clamp(22px,7vw,36px); }
+  & :is(.ink-pause,.ink-stop) { border-radius:50%; }
+  & .ink-stop { background:white; border:0; }
+  & #manual-entry > div:first-child { border:0; padding:20px 3px 10px; }
+  & #manual-entry h2 { font-size:19px; }
+  & .task-entry { background:white; border:1px solid var(--line); border-radius:16px; padding-inline:10px; }
+  & .poster-row { min-height:62px; }
+  & .poster-row > button:first-child { min-height:60px; }
+  & .poster-row > button[data-active=false] svg { background:#f0f3e8; color:var(--blue); border:0; }
+  & .poster-row button:active { background:#f7f3e9; }
+  & .poster-row strong { font-size:16px; }
+  & .poster-minutes b { font-size:22px; }
+}
+
+/* 一张九宫格，按任务、计时状态和导航目的地选取动作。 */
+.puppy-pose { display:none; }
+:root[data-appearance="puppy"] {
+  & .puppy-pose {
+    display:block;
+    flex:none;
+    width:42px;
+    aspect-ratio:1;
+    background:url('../assets/puppy-poses.webp') 0 0 / 300% 300% no-repeat;
+  }
+  & :is([data-pose="/reading"],[data-pose="reading"],[data-pose="book"]) { background-position:50% 0; }
+  & :is([data-pose="/history"],[data-pose="history"]) { background-position:100% 0; }
+  & :is([data-pose="/dashboard"],[data-pose="dashboard"]) { background-position:0 50%; }
+  & :is([data-pose="/settings"],[data-pose="settings"]) { background-position:50% 50%; }
+  & [data-pose="cafe"] { background-position:100% 50%; }
+  & [data-pose="run"] { background-position:0 100%; }
+  & [data-pose="nap"] { background-position:50% 100%; }
+  & [data-pose="star"] { background-position:100% 100%; }
+
+  & [data-mobile-navigation] .tab-symbol { height:39px; opacity:1; }
+  & [data-mobile-navigation] .tab-symbol svg { display:none; }
+  & [data-mobile-navigation] .puppy-pose { width:39px; }
+  & [data-mobile-navigation] a[aria-current] { background:#fff0c8; color:#50391f; }
+  & [data-mobile-navigation] a[aria-current] .puppy-pose { transform:scale(1.12); }
+  & .app-masthead .puppy-pose { width:45px; }
+  & .shelf-heading { background:#455737; color:#fff6cf; }
+  & .shelf-intro {
+    min-height:72px;
+    padding-right:78px;
+    position:relative;
+  }
+  & .shelf-intro::after {
+    content:"";
+    position:absolute;
+    top:0;
+    right:0;
+    width:72px;
+    height:72px;
+    background:url('../assets/puppy-poses.webp') 50% 0 / 300% 300% no-repeat;
+  }
+  & .today-page {
+    & .summary-lead { position:relative; }
+    & .summary-lead[data-scene="cushion"] { background-image:url('../assets/puppy-cushion.webp'); }
+    & .puppy-scene-toggle {
+      position:absolute;
+      inset:0 0 0 56%;
+      border-radius:18px;
+      cursor:pointer;
+      touch-action:manipulation;
+    }
+    & .puppy-scene-toggle:focus-visible { outline-color:var(--navy); outline-offset:-4px; }
+    & .summary-lead[data-scene="cafe"] { background-image:url('../assets/puppy-cafe.webp'); }
+    & .summary-lead[data-scene="night"] { background-image:url('../assets/puppy-night.webp'); background-color:#e9ddea; }
+    & .summary-lead[data-scene="night"] #today-total-title { color:#503952; }
+    & .summary-heading { flex-wrap:wrap; width:52%; gap:2px; }
+    & .summary-heading > span { margin:0; font-size:11px; }
+    & .ink-timer { gap:7px; padding-inline:9px; }
+    & .ink-timer[data-paused=true] { background:#f2eaf5; }
+    & .ink-timer .puppy-pose { width:clamp(40px,14vw,72px); }
+    & .ink-timer[data-paused=true] .ink-pause { background:#735579; }
+    & .poster-row > button:first-child { grid-template-columns:42px minmax(0,.95fr) minmax(0,1.55fr) auto; }
+    & .poster-row > button:first-child svg { justify-self:center; }
+    & .poster-row > button[data-active=true] svg { background:#ffe096; color:#43311c; border:0; }
+  }
+  @media (max-width:365px) {
+    & .today-page .ink-timer { gap:4px; padding-inline:6px; }
+    & .today-page .ink-clock { column-gap:4px; }
+    & .today-page .poster-row > button:first-child { grid-template-columns:34px minmax(0,1fr) minmax(0,1.2fr) auto; }
+    & .poster-row .puppy-pose { width:34px; }
+    & .today-page .poster-row strong { font-size:14px; }
+  }
+}

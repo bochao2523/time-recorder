@@ -5,6 +5,10 @@ import { currentAppearance } from '../../theme/appearance'
 import { TaskSketch } from './TaskSketch'
 import { categoryForeground } from '../../theme/colors'
 
+const puppyTasks = new Map([
+  ['study', 'cafe'], ['meditation', 'nap'], ['exercise', 'run'], ['reading', 'book'], ['gaming', 'star'],
+])
+
 interface CategoryInputProps {
   definition: CategoryDefinition
   items: CategorySubItem[]
@@ -231,12 +235,14 @@ export function CategoryInput({
             </button>
           )}
         </div>
-      ) : appearance === 'swiss' ? (
+      ) : appearance === 'swiss' || appearance === 'puppy' ? (
         <div className="poster-row">
           <button type="button" aria-expanded={isExpanded}
             onClick={() => setIsExpanded((expanded) => !expanded)}
             aria-label={`${label}，${total} 分钟，${isExpanded ? '收起' : '展开'}项目`}>
-            <CategoryIcon category={category} label={label} />
+            {appearance === 'puppy' && puppyTasks.has(category)
+              ? <span aria-hidden className="puppy-pose" data-pose={puppyTasks.get(category)} />
+              : <CategoryIcon category={category} label={label} />}
             <strong className="truncate">{label}</strong>
             <span className="truncate" title={items.map(item => item.name).filter(Boolean).join('、')}>
               {items.find(item => item.name.trim())?.name || (isExpanded ? '收起' : '添加项目')}
