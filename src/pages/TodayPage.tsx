@@ -1,3 +1,4 @@
+import { PuppyScene } from '../components/common/PuppyScene'
 import { currentAppearance } from '../theme/appearance'
 import { CompactTimer } from '../components/timer/CompactTimer'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -165,9 +166,9 @@ export function TodayPage() {
     ]))
   ), [activeCategories, records, selectedDate])
   const primaryTimer = sessions[0] ?? null
-  const [onCushion, setOnCushion] = useState(false)
-  const running = sessions.some(session => session.status === 'running')
-  const puppyScene = sessions.length ? (running ? 'cafe' : 'night') : (onCushion ? 'cushion' : 'meadow')
+  const timerState = sessions.some(session => session.status === 'running')
+    ? 'running'
+    : sessions.length ? 'paused' : 'idle'
 
   const handleSubItemsChange = useCallback((cat: Category, items: CategorySubItems[Category]) => {
     setSubItems((prev) => ({ ...prev, [cat]: items ?? [] }))
@@ -351,15 +352,9 @@ export function TodayPage() {
           />
           <div className="summary-breakdown grid min-w-0 gap-3 sm:grid-cols-[minmax(12.5rem,auto)_minmax(0,1fr)] sm:items-end sm:gap-5">
             <div
-              data-scene={appearance === 'puppy' ? puppyScene : undefined}
               className="summary-lead min-w-0 overflow-hidden border-b border-chrome-yellow/35 pb-3 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-5">
-              {appearance === 'puppy' && !sessions.length && (
-                <button
-                  type="button"
-                  className="puppy-scene-toggle"
-                  aria-label="切换小狗插画"
-                  onClick={() => setOnCushion(value => !value)}
-                />
+              {appearance === 'puppy' && (
+                <PuppyScene key={selectedDate + timerState} date={selectedDate} state={timerState} />
               )}
               <div className="summary-heading flex min-w-0 items-center gap-2">
                 <p id="today-total-title" className="depot-display text-sm font-extrabold tracking-[0.08em] text-chrome-yellow/85">
