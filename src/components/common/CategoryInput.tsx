@@ -2,14 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { Category, CategoryDefinition, CategorySubItem } from '../../types'
 import { sumSubItemMinutes } from '../../lib/categoryItems'
 import { currentAppearance } from '../../theme/appearance'
-import { taskIconKind } from './taskIconKind'
+import { puppyTaskPose, taskIconKind } from './taskIconKind'
 import { TaskSketch } from './TaskSketch'
 import { categoryForeground } from '../../theme/colors'
-
-const puppyTasks = new Map([
-  ['study', 'cafe'], ['meditation', 'nap'], ['exercise', 'run'], ['reading', 'book'], ['gaming', 'star'],
-  ['music', 'piano'], ['film', 'cinema'], ['writing', 'laptop'], ['audio', 'headphones'], ['language', 'book'],
-])
 
 interface CategoryInputProps {
   definition: CategoryDefinition
@@ -127,7 +122,7 @@ export function CategoryInput({
   const appearance = currentAppearance()
   const sketch = appearance === 'sketch'
   const { id: category, label, color } = definition
-  const pose = appearance === 'puppy' ? puppyTasks.get(taskIconKind(category, label)) : undefined
+  const pose = appearance === 'puppy' ? puppyTaskPose(category, label) : undefined
   const rows = displayItems(items)
   const total = sumSubItemMinutes(items)
   const [isExpanded, setIsExpanded] = useState(false)

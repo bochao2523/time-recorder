@@ -191,12 +191,12 @@
   }
 }
 
-:root[data-appearance="puppy"] .poster-row {
-  & :is([data-pose="piano"], [data-pose="cinema"], [data-pose="laptop"], [data-pose="headphones"]) {
+:root[data-appearance="puppy"] .puppy-pose {
+  &:is([data-pose="piano"], [data-pose="cinema"], [data-pose="laptop"], [data-pose="headphones"]) {
     background-image:url('../assets/puppy-tasks.webp');
     background-size:200% 200%;
   }
-  & [data-pose="cinema"] { background-position:100% 0; }
-  & [data-pose="laptop"] { background-position:0 100%; }
-  & [data-pose="headphones"] { background-position:100% 100%; }
+  &[data-pose="cinema"] { background-position:100% 0; }
+  &[data-pose="laptop"] { background-position:0 100%; }
+  &[data-pose="headphones"] { background-position:100% 100%; }
 }

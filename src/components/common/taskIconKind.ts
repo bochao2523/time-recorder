@@ -15,3 +15,12 @@ export function taskIconKind(category: string, label: string): TaskIconKind {
   if (/[琴歌唱鼓笛]|音乐|乐器|吉他|piano|music/.test(name)) return 'music'
   return 'other'
 }
+
+const puppyTasks = new Map<TaskIconKind, string>([
+  ['study', 'cafe'], ['meditation', 'nap'], ['exercise', 'run'], ['reading', 'book'], ['gaming', 'star'],
+  ['music', 'piano'], ['film', 'cinema'], ['writing', 'laptop'], ['audio', 'headphones'], ['language', 'book'],
+])
+
+export function puppyTaskPose(category: string, label: string) {
+  return puppyTasks.get(taskIconKind(category, label))
+}

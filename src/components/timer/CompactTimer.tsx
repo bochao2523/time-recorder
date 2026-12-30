@@ -1,3 +1,4 @@
+import { puppyTaskPose } from '../common/taskIconKind'
 import { currentAppearance } from '../../theme/appearance'
 import { useCategories } from '../../context/useCategories'
 import { useTimer } from '../../context/TimerContext'
@@ -15,9 +16,10 @@ export function CompactTimer() {
   const showCategory = currentAppearance() !== 'sketch'
   const name = timer.taskName + (sessions.length > 1 ? ` 等 ${sessions.length} 项` : '')
   const category = getCategory(timer.category).label
+  const pose = paused ? 'nap' : puppyTaskPose(timer.category, category) ?? 'cafe'
   return (
     <section className="ink-timer" data-paused={paused} aria-label="当前计时">
-      <span aria-hidden className="puppy-pose" data-pose={paused ? 'nap' : 'run'} />
+      <span aria-hidden className="puppy-pose" data-pose={pose} />
       <button type="button" className="ink-clock" onClick={openModal} aria-label="管理独立计时器">
         <span className="block truncate">
           {status} · {showCategory ? category : name}
