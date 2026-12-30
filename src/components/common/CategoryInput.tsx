@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { Category, CategoryDefinition, CategorySubItem } from '../../types'
 import { sumSubItemMinutes } from '../../lib/categoryItems'
 import { currentAppearance } from '../../theme/appearance'
+import { taskIconKind } from './taskIconKind'
 import { TaskSketch } from './TaskSketch'
 import { categoryForeground } from '../../theme/colors'
 
 const puppyTasks = new Map([
   ['study', 'cafe'], ['meditation', 'nap'], ['exercise', 'run'], ['reading', 'book'], ['gaming', 'star'],
+  ['music', 'piano'], ['film', 'cinema'], ['writing', 'laptop'], ['audio', 'headphones'], ['language', 'book'],
 ])
 
 interface CategoryInputProps {
@@ -85,7 +87,7 @@ function CategoryIcon({ category, label }: { category: Category; label: string }
     'aria-hidden': true,
   }
 
-  switch (category) {
+  switch (taskIconKind(category, label)) {
     case 'study':
       return <svg {...common}><path d="m3 10 9-5 9 5-9 5-9-5Z" /><path d="M7 12.5V17c2.8 2 7.2 2 10 0v-4.5M21 10v6" /></svg>
     case 'meditation':
@@ -96,10 +98,17 @@ function CategoryIcon({ category, label }: { category: Category; label: string }
       return <svg {...common}><path d="M3 5.5A3.5 3.5 0 0 1 6.5 2H11v17H6.5A3.5 3.5 0 0 0 3 22V5.5ZM21 5.5A3.5 3.5 0 0 0 17.5 2H13v17h4.5A3.5 3.5 0 0 1 21 22V5.5Z" /></svg>
     case 'gaming':
       return <svg {...common}><path d="M8.5 8h7a5.5 5.5 0 0 1 5.3 7l-1 3.3a2 2 0 0 1-3.2 1l-2.1-1.8h-5l-2.1 1.8a2 2 0 0 1-3.2-1L3.2 15a5.5 5.5 0 0 1 5.3-7Z" /><path d="M7 12v4M5 14h4M16.5 13h.01M18.5 15h.01" /></svg>
+    case 'music':
+      return <svg {...common}><path d="M9 18V5l10-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="16" cy="16" r="3" /></svg>
+    case 'film':
+      return <svg {...common}><rect x="2" y="5" width="20" height="14" rx="3" /><path d="M10 9l5 3-5 3Z" /></svg>
+    case 'writing':
+      return <svg {...common}><rect x="4" y="4" width="16" height="13" rx="2" /><path d="M2 20h20M8 9h8m-8 4h5" /></svg>
+    case 'audio':
+      return <svg {...common}><path d="M3 15v-3a9 9 0 0 1 18 0v3" /><rect x="3" y="12" width="5" height="9" rx="2" /><rect x="16" y="12" width="5" height="9" rx="2" /></svg>
+    case 'language':
+      return <svg {...common}><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM9 14l3-7 3 7m-5-2h4" /></svg>
     default:
-      if (/[琴乐歌唱鼓笛]/.test(label)) {
-        return <svg {...common}><path d="M9 18V5l10-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="16" cy="16" r="3" /></svg>
-      }
       return <svg {...common}><path d="M4 6.5h6l2 2h8v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6.5Z" /><path d="M4 11h16" /></svg>
   }
 }
@@ -118,6 +127,7 @@ export function CategoryInput({
   const appearance = currentAppearance()
   const sketch = appearance === 'sketch'
   const { id: category, label, color } = definition
+  const pose = appearance === 'puppy' ? puppyTasks.get(taskIconKind(category, label)) : undefined
   const rows = displayItems(items)
   const total = sumSubItemMinutes(items)
   const [isExpanded, setIsExpanded] = useState(false)
@@ -240,8 +250,8 @@ export function CategoryInput({
           <button type="button" aria-expanded={isExpanded}
             onClick={() => setIsExpanded((expanded) => !expanded)}
             aria-label={`${label}，${total} 分钟，${isExpanded ? '收起' : '展开'}项目`}>
-            {appearance === 'puppy' && puppyTasks.has(category)
-              ? <span aria-hidden className="puppy-pose" data-pose={puppyTasks.get(category)} />
+            {pose
+              ? <span aria-hidden className="puppy-pose" data-pose={pose} />
               : <CategoryIcon category={category} label={label} />}
             <strong className="truncate">{label}</strong>
             <span className="truncate" title={items.map(item => item.name).filter(Boolean).join('、')}>

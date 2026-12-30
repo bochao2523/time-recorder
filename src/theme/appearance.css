@@ -36,6 +36,10 @@
 [data-sketch="reading"] { --wash:#c5dff8; }
 [data-sketch="gaming"] { --wash:#ffceb4; }
 [data-sketch="music"] { --wash:#dbd2f5; }
+[data-sketch="film"] { --wash:#ffc8ad; }
+[data-sketch="writing"] { --wash:#bfdfef; }
+[data-sketch="audio"] { --wash:#bfe2cf; }
+[data-sketch="language"] { --wash:#ffda9d; }
 
 [data-preview="sketch"] { background: white; color:#262421; }
 [data-preview="sketch"] .appearance-sample {
